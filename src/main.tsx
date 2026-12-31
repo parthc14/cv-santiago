@@ -115,7 +115,7 @@ console.log('%c Designing scalable systems. Let\'s solve something hard → part
 Object.defineProperty(window, '__parth', {
   value: Object.freeze({
     stack: 'React 19 + TypeScript + Vite + Tailwind v4 + Motion',
-    llm: 'claude-sonnet-4-5 (streaming SSE)',
+    llm: 'gpt-5.4-mini (streaming SSE)',
     security: '6-layer defense (keywords, canary, fingerprint, anti-extraction, online scoring, adversarial)',
     evals: '71 automated (factual, persona, safety, RAG, multilingual, multi-turn, source badges, voice)',
     observability: 'Langfuse (traces, LLM-as-Judge, intent tags)',
