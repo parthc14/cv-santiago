@@ -20,7 +20,7 @@ import * as path from 'path'
 import * as crypto from 'crypto'
 
 const LANGFUSE_BASE_URL = process.env.LANGFUSE_BASE_URL || 'https://cloud.langfuse.com'
-const LANGFUSE_PUBLIC_KEY = process.env.LANGFUSE_PUBLIC_KEY
+const LANGFUSE_PUBLIC_KEY = process.env.LANGFUSE_PROJECT_ID || process.env.LANGFUSE_PUBLIC_KEY
 const LANGFUSE_SECRET_KEY = process.env.LANGFUSE_SECRET_KEY
 
 if (!LANGFUSE_PUBLIC_KEY || !LANGFUSE_SECRET_KEY) {

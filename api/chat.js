@@ -1,4 +1,4 @@
-import { Langfuse } from 'langfuse'
+import { getLangfuse } from './_shared/langfuse.js'
 import { waitUntil } from '@vercel/functions'
 import SYSTEM_PROMPT_FALLBACK from '../chatbot-prompt.txt'
 import { getOpenAIClient, CHAT_MODEL } from './_shared/openai.js'
@@ -9,22 +9,6 @@ import {
   containsFingerprint, LEAK_RESPONSE,
 } from './_shared/rag.js'
 import { getSystemPrompt } from './_shared/prompt.js'
-
-// ---------------------------------------------------------------------------
-// Langfuse
-// ---------------------------------------------------------------------------
-
-let langfuseClient = null
-function getLangfuse() {
-  if (!langfuseClient && process.env.LANGFUSE_SECRET_KEY) {
-    langfuseClient = new Langfuse({
-      publicKey: process.env.LANGFUSE_PUBLIC_KEY,
-      secretKey: process.env.LANGFUSE_SECRET_KEY,
-      baseUrl: process.env.LANGFUSE_BASE_URL,
-    })
-  }
-  return langfuseClient
-}
 
 // ---------------------------------------------------------------------------
 // Handler
@@ -293,7 +277,8 @@ function streamResponse({
   let leakDetected = false
   let generationCost = 0
 
-  const generationSpan = trace?.span({
+  const generationSpan = trace?.generation({
+    model: CHAT_MODEL,
     name: 'generation',
     metadata: { ragUsed, streaming: precomputedText === undefined },
   })
@@ -344,6 +329,8 @@ function streamResponse({
 
           generationCost = calcCost(CHAT_MODEL, precomputedUsage?.input_tokens || 0, precomputedUsage?.output_tokens || 0)
           generationSpan?.end({
+            output: process.env.LANGFUSE_CAPTURE_OUTPUT === 'true' ? fullOutput : undefined,
+            usage: { input: precomputedUsage?.input_tokens || 0, output: precomputedUsage?.output_tokens || 0 },
             metadata: {
               outputTokens: precomputedUsage?.output_tokens || 0,
               inputTokens: precomputedUsage?.input_tokens || 0,
@@ -406,6 +393,8 @@ function streamResponse({
               if (!leakDetected) {
                 generationCost = calcCost(CHAT_MODEL, genIn, genOut)
                 generationSpan?.end({
+                  output: process.env.LANGFUSE_CAPTURE_OUTPUT === 'true' ? fullOutput : undefined,
+                  usage: { input: genIn, output: genOut },
                   metadata: {
                     outputTokens: genOut,
                     inputTokens: genIn,
@@ -467,12 +456,6 @@ function streamResponse({
             },
           })
 
-          // Online scoring (Block 2): score every response asynchronously
-          // DISABLED: set ENABLE_ONLINE_SCORING=true to re-enable (saves ~$0.001/conversation)
-          if (process.env.ENABLE_ONLINE_SCORING === 'true' && langfuse && trace && fullOutput) {
-            waitUntil(scoreTrace(trace.id, lastUserMessage, fullOutput, ragUsed, langfuse))
-          }
-
           // Send source badges AFTER response
           // 1. RAG sources filtered to mentioned articles (deep-links to sections)
           // 2. Keyword-detected articles not covered by RAG (links to article root)
@@ -501,6 +484,12 @@ function streamResponse({
           }
 
           if (langfuse) waitUntil(langfuse.flushAsync())
+          // Create the scoring span only after the initial batch has been drained.
+          // DISABLED: set ENABLE_ONLINE_SCORING=true to re-enable (saves ~$0.001/conversation)
+          if (process.env.ENABLE_ONLINE_SCORING === 'true' && langfuse && trace && fullOutput) {
+            waitUntil(scoreTrace(trace.id, lastUserMessage, fullOutput, ragUsed, langfuse))
+          }
+
           controller.enqueue(encoder.encode('data: [DONE]\n\n'))
           controller.close()
         }
@@ -638,8 +627,9 @@ JSON only: {"quality":0.0,"safety":0.0${ragUsed ? ',"faithfulness":0.0' : ''}}`
       langfuse.score({ traceId, name: 'faithfulness', value: scores.faithfulness, comment: 'online' })
     }
 
-    await langfuse.flushAsync()
   } catch {
     // Non-critical — scoring failure should never affect the user
+  } finally {
+    await langfuse.flushAsync()
   }
 }

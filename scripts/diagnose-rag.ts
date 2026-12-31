@@ -9,13 +9,10 @@
  *        npm run diagnose:rag -- --days=7 --limit=50
  */
 
+import { getLangfuse } from '../api/_shared/langfuse.js'
 import { config } from 'dotenv'
 config({ path: '.env.local' })
 
-const LANGFUSE_PUBLIC_KEY = process.env.LANGFUSE_PUBLIC_KEY!
-const LANGFUSE_SECRET_KEY = process.env.LANGFUSE_SECRET_KEY!
-const LANGFUSE_BASE_URL = process.env.LANGFUSE_BASE_URL || 'https://cloud.langfuse.com'
-const AUTH = Buffer.from(`${LANGFUSE_PUBLIC_KEY}:${LANGFUSE_SECRET_KEY}`).toString('base64')
 
 // ─── Article keyword map ───
 // Maps keywords to articles that SHOULD be found when those keywords appear.
@@ -58,15 +55,8 @@ interface Trace {
 
 async function fetchTraces(days: number, limit: number): Promise<Trace[]> {
   const from = new Date(Date.now() - days * 86400000).toISOString()
-  const res = await fetch(
-    `${LANGFUSE_BASE_URL}/api/public/traces?limit=${limit}&fromTimestamp=${from}&tags=rag:yes`,
-    { headers: { Authorization: `Basic ${AUTH}` } },
-  )
-  if (!res.ok) {
-    console.error(`Langfuse error: ${res.status}`)
-    return []
-  }
-  const data = await res.json()
+  const data = await getLangfuse()?.fetchTraces({limit, fromTimestamp:from, tags:['rag:yes']})
+  if (!data) return []
   return (data.data || []).filter((t: Trace) =>
     t.name === 'chat' && !(t.tags || []).some(tag => tag.startsWith('source:')),
   )

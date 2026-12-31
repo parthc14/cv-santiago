@@ -1,4 +1,5 @@
-import { Langfuse } from 'langfuse'
+import { waitUntil } from '@vercel/functions'
+import { getLangfuse } from './_shared/langfuse.js'
 import { getOpenAIClient, CHAT_MODEL } from './_shared/openai.js'
 import {
   searchPortfolio, formatChunksForContext, calcCost,
@@ -10,17 +11,6 @@ export const config = {
   runtime: 'edge',
 }
 
-let langfuseClient = null
-function getLangfuse() {
-  if (!langfuseClient && process.env.LANGFUSE_SECRET_KEY) {
-    langfuseClient = new Langfuse({
-      publicKey: process.env.LANGFUSE_PUBLIC_KEY,
-      secretKey: process.env.LANGFUSE_SECRET_KEY,
-      baseUrl: process.env.LANGFUSE_BASE_URL,
-    })
-  }
-  return langfuseClient
-}
 
 // ---------------------------------------------------------------------------
 // OpenAI reasoning layer — turns raw RAG chunks into a verified answer
@@ -157,14 +147,14 @@ export default async function handler(req) {
         filteredSources = [HOME_SOURCE]
       }
 
-      if (langfuse) await langfuse.flushAsync()
+      if (langfuse) waitUntil(langfuse.flushAsync())
 
       return new Response(JSON.stringify({ context, sources: filteredSources, currentPage }), {
         headers: { 'Content-Type': 'application/json' },
       })
     } catch (err) {
       ragSpan?.end({ metadata: { error: err.message } })
-      if (langfuse) await langfuse.flushAsync()
+      if (langfuse) waitUntil(langfuse.flushAsync())
 
       // Return empty context on timeout/error rather than failing
       return new Response(JSON.stringify({

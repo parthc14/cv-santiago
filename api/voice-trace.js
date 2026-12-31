@@ -1,4 +1,4 @@
-import { Langfuse } from 'langfuse'
+import { getLangfuse } from './_shared/langfuse.js'
 import { waitUntil } from '@vercel/functions'
 import { classifyIntent, containsFingerprint, sendJailbreakAlert } from './_shared/rag.js'
 
@@ -6,17 +6,6 @@ export const config = {
   runtime: 'edge',
 }
 
-let langfuseClient = null
-function getLangfuse() {
-  if (!langfuseClient && process.env.LANGFUSE_SECRET_KEY) {
-    langfuseClient = new Langfuse({
-      publicKey: process.env.LANGFUSE_PUBLIC_KEY,
-      secretKey: process.env.LANGFUSE_SECRET_KEY,
-      baseUrl: process.env.LANGFUSE_BASE_URL,
-    })
-  }
-  return langfuseClient
-}
 
 export default async function handler(req) {
   if (req.method !== 'POST') {
@@ -109,7 +98,7 @@ export default async function handler(req) {
       waitUntil(sendJailbreakAlert(`[VOICE JAILBREAK] ${userMessages.join(' | ')}`))
     }
 
-    await langfuse.flushAsync()
+    waitUntil(langfuse.flushAsync())
 
     return new Response(JSON.stringify({ ok: true }), {
       headers: { 'Content-Type': 'application/json' },

@@ -17,15 +17,12 @@
 import * as dotenv from 'dotenv'
 dotenv.config({ path: '.env.local' })
 import OpenAI from 'openai'
-import { Langfuse } from 'langfuse'
+import { getLangfuse } from '../api/_shared/langfuse.js'
 import * as fs from 'fs'
 import * as path from 'path'
 
-const langfuse = new Langfuse({
-  publicKey: process.env.LANGFUSE_PUBLIC_KEY!,
-  secretKey: process.env.LANGFUSE_SECRET_KEY!,
-  baseUrl: process.env.LANGFUSE_BASE_URL,
-})
+const langfuse = getLangfuse()
+if (!langfuse) throw new Error('Missing Langfuse keys')
 
 const openai = new OpenAI({
   apiKey: process.env.OPENAI_API_KEY!,
@@ -241,7 +238,7 @@ async function main() {
       // Get the user message and assistant response from metadata/observations
       const userMessage = trace.metadata?.lastUserMessage as string
       const observations = await langfuse.fetchObservations({ traceId: trace.id })
-      const generation = observations.data.find(o => o.type === 'GENERATION')
+      const generation = observations.data.find(o => o.type === 'GENERATION' && !!o.output)
       const assistantResponse = generation?.output as string || ''
 
       if (!userMessage || !assistantResponse) {

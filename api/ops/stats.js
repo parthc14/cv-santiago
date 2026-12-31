@@ -1,4 +1,5 @@
-import { validateOpsAuth, langfuseAuth, langfuseBaseUrl } from '../_shared/ops-auth.js'
+import { getLangfuse } from '../_shared/langfuse.js'
+import { validateOpsAuth } from '../_shared/ops-auth.js'
 import evalResults from './_eval-results.js'
 
 export const config = { runtime: 'edge' }
@@ -13,38 +14,17 @@ export default async function handler(req) {
     const limit = Math.min(parseInt(url.searchParams.get('limit') || '100', 10), 100)
     const includeEvals = url.searchParams.get('includeEvals') === 'true'
 
-    const lfAuth = langfuseAuth()
-    if (!lfAuth) {
+    const lf = getLangfuse()
+    if (!lf) {
       return json({ error: 'Langfuse not configured' }, 503)
     }
 
     const from = new Date(Date.now() - days * 86400000).toISOString()
     const to = new Date().toISOString()
-    const base = langfuseBaseUrl()
-
-    // Fetch traces and scores in parallel
-    const [tracesRes, scoresRes] = await Promise.all([
-      fetch(`${base}/api/public/traces?limit=${limit}&fromTimestamp=${from}`, {
-        headers: { Authorization: lfAuth },
-      }),
-      fetch(`${base}/api/public/scores?fromTimestamp=${from}`, {
-        headers: { Authorization: lfAuth },
-      }),
+    const [{data: traces}, {data: scores}] = await Promise.all([
+      lf.fetchTraces({limit, fromTimestamp:from}),
+      lf.fetchScores({fromTimestamp:from}).catch(()=>({data:[]})),
     ])
-
-    if (!tracesRes.ok) {
-      return json({ error: `Langfuse traces error: ${tracesRes.status}` }, 502)
-    }
-
-    const tracesData = await tracesRes.json()
-    const traces = tracesData.data || []
-
-    // Scores — may fail (non-critical)
-    let scores = []
-    if (scoresRes.ok) {
-      const scoresData = await scoresRes.json()
-      scores = scoresData.data || []
-    }
 
     // Index safety scores by traceId
     const safetyByTrace = {}

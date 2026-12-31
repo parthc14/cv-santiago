@@ -1,4 +1,5 @@
-import { validateOpsAuth, langfuseAuth, langfuseBaseUrl } from '../../_shared/ops-auth.js'
+import { getLangfuse } from '../../_shared/langfuse.js'
+import { validateOpsAuth, langfuseBaseUrl } from '../../_shared/ops-auth.js'
 
 export const config = { runtime: 'edge' }
 
@@ -16,57 +17,18 @@ export default async function handler(req) {
       return json({ error: 'Missing trace ID' }, 400)
     }
 
-    const lfAuth = langfuseAuth()
-    if (!lfAuth) return json({ error: 'Langfuse not configured' }, 503)
+    const lf = getLangfuse()
+    if (!lf) return json({ error: 'Langfuse not configured' }, 503)
 
     const base = langfuseBaseUrl()
 
-    // Fetch trace, observations, and scores in parallel
-    const [traceRes, obsRes, scoresRes] = await Promise.all([
-      fetch(`${base}/api/public/traces/${traceId}`, {
-        headers: { Authorization: lfAuth },
-      }),
-      fetch(`${base}/api/public/observations?traceId=${traceId}`, {
-        headers: { Authorization: lfAuth },
-      }),
-      fetch(`${base}/api/public/scores?traceId=${traceId}`, {
-        headers: { Authorization: lfAuth },
-      }),
+    const [{ data: [trace] }, {data: rows}] = await Promise.all([
+      lf.fetchTraces({traceId}),
+      lf.fetchScores({traceId}).catch(()=>({data:[]})),
     ])
-
-    if (!traceRes.ok) {
-      const status = traceRes.status === 404 ? 404 : 502
-      return json({ error: `Trace not found or Langfuse error: ${traceRes.status}` }, status)
-    }
-
-    const trace = await traceRes.json()
-
-    // Observations
-    let observations = []
-    if (obsRes.ok) {
-      const obsData = await obsRes.json()
-      observations = (obsData.data || []).map(o => ({
-        id: o.id,
-        name: o.name,
-        type: o.type,
-        startTime: o.startTime,
-        endTime: o.endTime,
-        model: o.model,
-        input: o.input,
-        output: o.output,
-        metadata: o.metadata,
-        usage: o.usage,
-      }))
-    }
-
-    // Scores — flatten to just values for frontend
-    let scores = {}
-    if (scoresRes.ok) {
-      const scoresData = await scoresRes.json()
-      for (const s of (scoresData.data || [])) {
-        scores[s.name] = s.value
-      }
-    }
+    if (!trace) return json({ error:'Trace not found' },404)
+    const observations = trace.observations
+    const scores = Object.fromEntries(rows.map(s=>[s.name,s.value]))
 
     // Build Langfuse UI link
     const projectId = trace.projectId || ''

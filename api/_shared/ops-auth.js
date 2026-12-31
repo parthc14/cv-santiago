@@ -24,7 +24,7 @@ export function validateOpsAuth(req) {
  * Uses btoa() which is available in Edge Runtime.
  */
 export function langfuseAuth() {
-  const pk = process.env.LANGFUSE_PUBLIC_KEY
+  const pk = process.env.LANGFUSE_PROJECT_ID || process.env.LANGFUSE_PUBLIC_KEY
   const sk = process.env.LANGFUSE_SECRET_KEY
   if (!pk || !sk) return null
   return `Basic ${btoa(`${pk}:${sk}`)}`

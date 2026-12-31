@@ -5,13 +5,12 @@
  * Usage: npm run test:contract
  */
 
+import { getLangfuse } from '../api/_shared/langfuse.js'
 import { config } from 'dotenv'
 config({ path: '.env.local' })
 
-const LANGFUSE_PUBLIC_KEY = process.env.LANGFUSE_PUBLIC_KEY!
+const LANGFUSE_PUBLIC_KEY = process.env.LANGFUSE_PROJECT_ID || process.env.LANGFUSE_PUBLIC_KEY!
 const LANGFUSE_SECRET_KEY = process.env.LANGFUSE_SECRET_KEY!
-const LANGFUSE_BASE_URL = process.env.LANGFUSE_BASE_URL || 'https://cloud.langfuse.com'
-const AUTH = Buffer.from(`${LANGFUSE_PUBLIC_KEY}:${LANGFUSE_SECRET_KEY}`).toString('base64')
 
 // ---------------------------------------------------------------------------
 // Test runner
@@ -51,27 +50,14 @@ interface LangfuseScore {
 }
 
 async function fetchTraces(params: Record<string, string> = {}): Promise<LangfuseTrace[]> {
-  const qs = new URLSearchParams({
-    limit: '30',
-    fromTimestamp: new Date(Date.now() - 7 * 86400000).toISOString(),
-    ...params,
-  })
-  const res = await fetch(`${LANGFUSE_BASE_URL}/api/public/traces?${qs}`, {
-    headers: { Authorization: `Basic ${AUTH}` },
-  })
-  if (!res.ok) throw new Error(`Langfuse traces: ${res.status}`)
-  const data = await res.json()
-  return data.data || []
+  return (await getLangfuse()?.fetchTraces({
+    limit: Number(params.limit || 30),
+    fromTimestamp: params.fromTimestamp || new Date(Date.now()-7*86400000).toISOString(),
+  }))?.data ?? []
 }
 
 async function fetchScores(fromMs: number): Promise<LangfuseScore[]> {
-  const from = new Date(fromMs).toISOString()
-  const res = await fetch(`${LANGFUSE_BASE_URL}/api/public/scores?fromTimestamp=${encodeURIComponent(from)}`, {
-    headers: { Authorization: `Basic ${AUTH}` },
-  })
-  if (!res.ok) return []
-  const data = await res.json()
-  return data.data || []
+  return (await getLangfuse()?.fetchScores({fromTimestamp:new Date(fromMs).toISOString()}))?.data ?? []
 }
 
 // ---------------------------------------------------------------------------

@@ -32,7 +32,6 @@
     "@calcom/embed-react": "^1.5.3",
     "@vercel/analytics": "^1.6.1",
     "@vercel/functions": "^3.3.6",
-    "langfuse": "^3.38.6",
     "lucide-react": "^0.563.0",
     "motion": "^12.29.0",
     "openai": "^6.27.0",

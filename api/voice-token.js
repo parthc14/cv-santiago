@@ -1,23 +1,8 @@
-import { Langfuse } from 'langfuse'
+import { waitUntil } from '@vercel/functions'
+import { getLangfuse } from './_shared/langfuse.js'
 
 export const config = {
   runtime: 'edge',
-}
-
-// ---------------------------------------------------------------------------
-// Langfuse (singleton)
-// ---------------------------------------------------------------------------
-
-let langfuseClient = null
-function getLangfuse() {
-  if (!langfuseClient && process.env.LANGFUSE_SECRET_KEY) {
-    langfuseClient = new Langfuse({
-      publicKey: process.env.LANGFUSE_PUBLIC_KEY,
-      secretKey: process.env.LANGFUSE_SECRET_KEY,
-      baseUrl: process.env.LANGFUSE_BASE_URL,
-    })
-  }
-  return langfuseClient
 }
 
 // ---------------------------------------------------------------------------
@@ -261,7 +246,7 @@ export default async function handler(req) {
         metadata: { lang, ip: ip.slice(0, 8) + '...', remaining: rateLimit.remaining },
       })
       traceId = trace.id
-      await langfuse.flushAsync()
+      waitUntil(langfuse.flushAsync())
     }
 
     return new Response(JSON.stringify({

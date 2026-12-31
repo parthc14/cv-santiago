@@ -6,7 +6,7 @@
  */
 
 import OpenAI from 'openai'
-import { Langfuse } from 'langfuse'
+import { getLangfuse } from '../_shared/langfuse.js'
 import { Resend } from 'resend'
 
 export const config = {
@@ -82,11 +82,8 @@ export default async function handler(req) {
     return new Response('Unauthorized', { status: 401 })
   }
 
-  const langfuse = new Langfuse({
-    publicKey: process.env.LANGFUSE_PUBLIC_KEY,
-    secretKey: process.env.LANGFUSE_SECRET_KEY,
-    baseUrl: process.env.LANGFUSE_BASE_URL,
-  })
+  const langfuse = getLangfuse()
+  if (!langfuse) throw new Error('Missing Langfuse keys')
 
   const openai = new OpenAI({
     apiKey: process.env.OPENAI_API_KEY,
@@ -108,7 +105,7 @@ export default async function handler(req) {
         if (!userMessage) continue
 
         const observations = await langfuse.fetchObservations({ traceId: trace.id })
-        const generation = observations.data.find(o => o.type === 'GENERATION')
+        const generation = observations.data.find(o => o.type === 'GENERATION' && !!o.output)
         const assistantResponse = generation?.output
         if (!assistantResponse) continue
 

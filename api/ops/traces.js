@@ -1,4 +1,5 @@
-import { validateOpsAuth, langfuseAuth, langfuseBaseUrl } from '../_shared/ops-auth.js'
+import { getLangfuse } from '../_shared/langfuse.js'
+import { validateOpsAuth } from '../_shared/ops-auth.js'
 
 export const config = { runtime: 'edge' }
 
@@ -17,19 +18,10 @@ export default async function handler(req) {
     const jailbreak = url.searchParams.get('jailbreak') // "true"
     const includeEvals = url.searchParams.get('includeEvals') === 'true'
 
-    const lfAuth = langfuseAuth()
-    if (!lfAuth) return json({ error: 'Langfuse not configured' }, 503)
+    const lf = getLangfuse()
+    if (!lf) return json({ error: 'Langfuse not configured' }, 503)
 
     const from = new Date(Date.now() - days * 86400000).toISOString()
-    const base = langfuseBaseUrl()
-
-    // Build Langfuse query params
-    const params = new URLSearchParams({
-      limit: String(limit),
-      offset: String(offset),
-      fromTimestamp: from,
-    })
-
     // Tag filters
     const tagFilters = []
     if (lang) tagFilters.push(lang)
@@ -37,21 +29,8 @@ export default async function handler(req) {
     if (rag) tagFilters.push(`rag:${rag}`)
     if (jailbreak === 'true') tagFilters.push('jailbreak-attempt')
 
-    // Langfuse supports multiple tags params
-    for (const tag of tagFilters) {
-      params.append('tags', tag)
-    }
-
-    const tracesRes = await fetch(`${base}/api/public/traces?${params}`, {
-      headers: { Authorization: lfAuth },
-    })
-
-    if (!tracesRes.ok) {
-      return json({ error: `Langfuse error: ${tracesRes.status}` }, 502)
-    }
-
-    const tracesData = await tracesRes.json()
-    const traces = tracesData.data || []
+    const tracesData = await lf.fetchTraces({limit, offset, fromTimestamp:from, tags:tagFilters})
+    const traces = tracesData.data
     // Client-side filters (Langfuse can't negate tags)
     let filtered = traces
     if (mode === 'text') {
@@ -69,12 +48,8 @@ export default async function handler(req) {
     const traceIds = filtered.map(t => t.id)
     let scoresByTrace = {}
     if (traceIds.length > 0) {
-      const scoresRes = await fetch(
-        `${base}/api/public/scores?fromTimestamp=${encodeURIComponent(from)}`,
-        { headers: { Authorization: lfAuth } },
-      )
-      if (scoresRes.ok) {
-        const scoresData = await scoresRes.json()
+      const scoresData = await lf.fetchScores({fromTimestamp:from}).catch(()=>null)
+      if (scoresData) {
         const traceIdSet = new Set(traceIds)
         for (const s of (scoresData.data || [])) {
           if (traceIdSet.has(s.traceId)) {

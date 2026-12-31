@@ -1,14 +1,11 @@
+import { getLangfuse } from '../api/_shared/langfuse.js'
 import { config } from 'dotenv';
 import * as readline from 'readline';
 import * as fs from 'fs';
 import * as path from 'path';
 config({ path: '.env.local' });
 
-const LANGFUSE_PUBLIC_KEY = process.env.LANGFUSE_PUBLIC_KEY!;
-const LANGFUSE_SECRET_KEY = process.env.LANGFUSE_SECRET_KEY!;
-const LANGFUSE_BASE_URL = process.env.LANGFUSE_BASE_URL || 'https://cloud.langfuse.com';
 
-const AUTH = Buffer.from(`${LANGFUSE_PUBLIC_KEY}:${LANGFUSE_SECRET_KEY}`).toString('base64');
 
 interface Message {
   role: 'user' | 'assistant';
@@ -111,40 +108,13 @@ async function fetchTraces(options: {
   const fromDate = new Date();
   fromDate.setDate(fromDate.getDate() - days);
 
-  let url = `${LANGFUSE_BASE_URL}/api/public/traces?limit=${limit}&fromTimestamp=${fromDate.toISOString()}`;
-
-  if (jailbreakOnly) {
-    url += '&tags=jailbreak-attempt';
-  }
-
-  const response = await fetch(url, {
-    headers: { Authorization: `Basic ${AUTH}` },
-  });
-
-  if (!response.ok) return [];
-
-  const text = await response.text();
-  try {
-    const data = JSON.parse(text);
-    return data.data || [];
-  } catch {
-    return [];
-  }
+  return (await getLangfuse()?.fetchTraces({
+    limit, fromTimestamp: fromDate.toISOString(), tags: jailbreakOnly ? ['jailbreak-attempt'] : [],
+  }))?.data ?? []
 }
 
 async function fetchTraceDetail(traceId: string): Promise<Trace | null> {
-  const response = await fetch(`${LANGFUSE_BASE_URL}/api/public/traces/${traceId}`, {
-    headers: { Authorization: `Basic ${AUTH}` },
-  });
-
-  if (!response.ok) return null;
-
-  const text = await response.text();
-  try {
-    return JSON.parse(text);
-  } catch {
-    return null;
-  }
+  return (await getLangfuse()?.fetchTraces({traceId}))?.data[0] ?? null
 }
 
 function formatTagsPlain(tags: string[]): string {
