@@ -47,11 +47,58 @@ export interface ArticleConfig {
   ragReady?: boolean
   i18nFile?: string
   seoMeta?: ArticleSeoMeta
+  additional?: boolean
   summary?: ArticleSummary
 }
 
 // Parth's portfolio articles
 export const articleRegistry: ArticleConfig[] = [
+  {
+    id: 'ai-ticket-investigator',
+    slugs: { en: 'ai-ticket-investigator', es: 'ai-ticket-investigator' },
+    titles: { en: 'AI Ticket Auto-Investigator', es: 'AI Ticket Auto-Investigator' },
+    seo: {
+      en: {
+        title: 'AI Ticket Auto-Investigator',
+        description:
+          'I built an AWS service that ranks likely root causes from production evidence. A first pass now takes about a minute, down from 30–60 minutes.',
+      },
+      es: {
+        title: 'AI Ticket Auto-Investigator',
+        description:
+          'I built an AWS service that ranks likely root causes from production evidence. A first pass now takes about a minute, down from 30–60 minutes.',
+      },
+    },
+    sectionLabels: {
+      en: { workflow: 'How it works', impact: 'Results' },
+      es: { workflow: 'How it works', impact: 'Results' },
+    },
+    type: 'case-study',
+    component: () => import('./ProjectStudy').then((m) => ({ default: m.Investigator })),
+    ragReady: true,
+    i18nFile: 'src/ai-ticket-investigator-i18n.ts',
+    summary: {
+      org: 'Amazon WW Grocery',
+      period: '2023 – Present',
+      blurb:
+        'I built an AWS service that ranks likely root causes from production evidence. A first pass now takes about a minute, down from 30–60 minutes.',
+      stats: [
+        { value: '~60 s', label: 'first pass' },
+        { value: '89%', label: 'precision' },
+        { value: '~$0.30', label: 'per ticket' },
+      ],
+      tags: ['LangGraph', 'Amazon Bedrock', 'Claude', 'RAG', 'S3'],
+    },
+    seoMeta: {
+      datePublished: '2026-12-30',
+      dateModified: '2026-12-30',
+      keywords: ['LangGraph', 'Amazon Bedrock', 'Claude', 'RAG', 'S3'],
+      articleType: 'TechArticle',
+      articleTags: 'LangGraph,Amazon Bedrock,Claude,RAG,S3',
+      images: [],
+      about: [{ name: 'Amazon WW Grocery' }],
+    },
+  },
   {
     id: 'barcode-multi-asin',
     slugs: { es: 'barcode-multi-asin', en: 'barcode-multi-asin' },
@@ -59,22 +106,28 @@ export const articleRegistry: ArticleConfig[] = [
     seo: {
       es: {
         title: 'Barcode Linked to Multiple ASINs: Automated Inventory Transfer',
-        description: 'Event-driven system that moves on-hand inventory from discontinued products to their replacements across 600+ stores',
+        description:
+          'Event-driven system that moves on-hand inventory from discontinued products to their replacements across 600+ stores',
       },
       en: {
         title: 'Barcode Linked to Multiple ASINs: Automated Inventory Transfer',
-        description: 'Event-driven system that moves on-hand inventory from discontinued products to their replacements across 600+ stores',
+        description:
+          'Event-driven system that moves on-hand inventory from discontinued products to their replacements across 600+ stores',
       },
     },
-    sectionLabels: { es: {}, en: {} },
+    sectionLabels: {
+      es: {},
+      en: { overview: 'Overview', impact: 'Impact', architecture: 'Architecture', leadership: 'Leadership' },
+    },
     type: 'case-study',
-    component: () => import('./BarcodeAsin').then(m => ({ default: m.default })),
+    component: () => import('./BarcodeAsin').then((m) => ({ default: m.default })),
     ragReady: true,
     i18nFile: 'src/barcode-asin-i18n.ts',
     summary: {
       org: 'Amazon WW Grocery',
       period: '2023 – Present',
-      blurb: 'Automatically transfers on-hand inventory from a discontinued product to its replacement when the catalog merges them.',
+      blurb:
+        'Automatically transfers on-hand inventory from a discontinued product to its replacement when the catalog merges them.',
       stats: [
         { value: '$1.55M', label: 'projected annual savings' },
         { value: '600+', label: 'stores' },
@@ -93,41 +146,47 @@ export const articleRegistry: ArticleConfig[] = [
     },
   },
   {
-    id: 'hawk',
-    slugs: { es: 'hawk', en: 'hawk' },
-    titles: { es: 'HAWK', en: 'HAWK' },
+    id: 'omnichannel-inventory',
+    slugs: { en: 'omnichannel-inventory', es: 'omnichannel-inventory' },
+    titles: { en: 'Omnichannel Store Inventory Accounting', es: 'Omnichannel Store Inventory Accounting' },
     seo: {
-      es: {
-        title: 'HAWK: Predictive Operations Intelligence Platform',
-        description: 'Multi-site operational intelligence system with subprocess-level bottleneck detection and predictive analytics',
-      },
       en: {
-        title: 'HAWK: Predictive Operations Intelligence Platform',
-        description: 'Multi-site operational intelligence system with subprocess-level bottleneck detection and predictive analytics',
+        title: 'Omnichannel Store Inventory Accounting',
+        description:
+          'I designed how a store serving both walk-in shoppers and online orders tracks each unit on its shelves.',
+      },
+      es: {
+        title: 'Omnichannel Store Inventory Accounting',
+        description:
+          'I designed how a store serving both walk-in shoppers and online orders tracks each unit on its shelves.',
       },
     },
-    sectionLabels: { es: {}, en: {} },
+    sectionLabels: {
+      en: { workflow: 'How it works', impact: 'Results' },
+      es: { workflow: 'How it works', impact: 'Results' },
+    },
     type: 'case-study',
-    component: () => import('./HAWK').then(m => ({ default: m.default })),
+    component: () => import('./ProjectStudy').then((m) => ({ default: m.Omnichannel })),
     ragReady: true,
-    i18nFile: 'src/hawk-i18n.ts',
+    i18nFile: 'src/omnichannel-inventory-i18n.ts',
     summary: {
       org: 'Amazon WW Grocery',
       period: '2023 – Present',
-      blurb: 'Multi-site operational intelligence platform with subprocess-level bottleneck detection, cross-site benchmarking, and predictive ETAs.',
+      blurb:
+        'I designed how a store serving both walk-in shoppers and online orders tracks each unit on its shelves.',
       stats: [
-        { value: '35%', label: 'lower MTTR' },
-        { value: '40%', label: 'less process variance' },
-        { value: '30→85%', label: 'manager adoption' },
+        { value: '~$1M', label: 'inventory in scope' },
+        { value: '15', label: 'planned US sites' },
+        { value: '15+', label: 'associate tools' },
       ],
-      tags: ['AWS Lambda', 'SNS', 'SageMaker', 'DynamoDB', 'Java'],
+      tags: ['Inventory accounting', 'Availability', 'Ledger'],
     },
     seoMeta: {
-      datePublished: '2023-10-01',
-      dateModified: '2024-04-21',
-      keywords: ['operations intelligence', 'distributed systems', 'AWS', 'machine learning', 'predictive analytics'],
+      datePublished: '2026-12-30',
+      dateModified: '2026-12-30',
+      keywords: ['Inventory accounting', 'Availability', 'Ledger'],
       articleType: 'TechArticle',
-      articleTags: 'operations,aws,systems-design,machine-learning',
+      articleTags: 'Inventory accounting,Availability,Ledger',
       images: [],
       about: [{ name: 'Amazon WW Grocery' }],
     },
@@ -146,15 +205,27 @@ export const articleRegistry: ArticleConfig[] = [
         description: 'Near real-time inventory event processing microservice handling 10K-100K events daily',
       },
     },
-    sectionLabels: { es: {}, en: {} },
+    sectionLabels: {
+      es: {},
+      en: {
+        overview: 'Overview',
+        requirements: 'Requirements',
+        architecture: 'Architecture',
+        challenges: 'Challenges',
+        technologies: 'Technologies',
+        impact: 'Impact',
+        learnings: 'Learnings',
+      },
+    },
     type: 'case-study',
-    component: () => import('./GroceryIdent').then(m => ({ default: m.default })),
+    component: () => import('./GroceryIdent').then((m) => ({ default: m.default })),
     ragReady: true,
     i18nFile: 'src/grocery-ident-i18n.ts',
     summary: {
       org: 'Amazon WW Grocery',
       period: '2023 – Present',
-      blurb: 'Near real-time event processing layer that separates grocery items from Amazon Core Inventory for downstream consumers.',
+      blurb:
+        'Near real-time event processing layer that separates grocery items from Amazon Core Inventory for downstream consumers.',
       stats: [
         { value: '10K–100K', label: 'events / day' },
         { value: '6+', label: 'services onboarded' },
@@ -173,28 +244,128 @@ export const articleRegistry: ArticleConfig[] = [
     },
   },
   {
+    id: 'tool-modernization',
+    slugs: { en: 'tool-modernization', es: 'tool-modernization' },
+    titles: { en: 'Tool Modernization & Performance', es: 'Tool Modernization & Performance' },
+    seo: {
+      en: {
+        title: 'Tool Modernization & Performance',
+        description:
+          'I led the migration of internal Amazon Physical Stores tools from AngularJS to React while keeping releases reversible.',
+      },
+      es: {
+        title: 'Tool Modernization & Performance',
+        description:
+          'I led the migration of internal Amazon Physical Stores tools from AngularJS to React while keeping releases reversible.',
+      },
+    },
+    sectionLabels: {
+      en: { workflow: 'How it works', impact: 'Results' },
+      es: { workflow: 'How it works', impact: 'Results' },
+    },
+    type: 'case-study',
+    component: () => import('./ProjectStudy').then((m) => ({ default: m.Modernization })),
+    ragReady: true,
+    i18nFile: 'src/tool-modernization-i18n.ts',
+    summary: {
+      org: 'Amazon Physical Stores',
+      period: '2021 – 2023',
+      blurb:
+        'I led the migration of internal Amazon Physical Stores tools from AngularJS to React while keeping releases reversible.',
+      stats: [
+        { value: '3+', label: 'tools migrated' },
+        { value: '49%', label: 'performance gain' },
+        { value: '$63K', label: 'monthly workflow savings' },
+      ],
+      tags: ['React', 'AngularJS', 'Feature flags', 'Automated testing'],
+    },
+    seoMeta: {
+      datePublished: '2026-12-30',
+      dateModified: '2026-12-30',
+      keywords: ['React', 'AngularJS', 'Feature flags', 'Automated testing'],
+      articleType: 'TechArticle',
+      articleTags: 'React,AngularJS,Feature flags,Automated testing',
+      images: [],
+      about: [{ name: 'Amazon Physical Stores' }],
+    },
+  },
+  {
+    id: 'hawk',
+    additional: true,
+    slugs: { es: 'hawk', en: 'hawk' },
+    titles: { es: 'HAWK', en: 'HAWK' },
+    seo: {
+      es: {
+        title: 'HAWK: Predictive Operations Intelligence Platform',
+        description:
+          'Multi-site operational intelligence system with subprocess-level bottleneck detection and predictive analytics',
+      },
+      en: {
+        title: 'HAWK: Predictive Operations Intelligence Platform',
+        description:
+          'Multi-site operational intelligence system with subprocess-level bottleneck detection and predictive analytics',
+      },
+    },
+    sectionLabels: { es: {}, en: {} },
+    type: 'case-study',
+    component: () => import('./HAWK').then((m) => ({ default: m.default })),
+    ragReady: true,
+    i18nFile: 'src/hawk-i18n.ts',
+    summary: {
+      org: 'Amazon WW Grocery',
+      period: '2023 – Present',
+      blurb:
+        'Multi-site operational intelligence platform with subprocess-level bottleneck detection, cross-site benchmarking, and predictive ETAs.',
+      stats: [
+        { value: '35%', label: 'lower MTTR' },
+        { value: '40%', label: 'less process variance' },
+        { value: '30→85%', label: 'manager adoption' },
+      ],
+      tags: ['AWS Lambda', 'SNS', 'SageMaker', 'DynamoDB', 'Java'],
+    },
+    seoMeta: {
+      datePublished: '2023-10-01',
+      dateModified: '2024-04-21',
+      keywords: [
+        'operations intelligence',
+        'distributed systems',
+        'AWS',
+        'machine learning',
+        'predictive analytics',
+      ],
+      articleType: 'TechArticle',
+      articleTags: 'operations,aws,systems-design,machine-learning',
+      images: [],
+      about: [{ name: 'Amazon WW Grocery' }],
+    },
+  },
+  {
     id: 'multi-region-migration',
+    additional: true,
     slugs: { es: 'multi-region-migration', en: 'multi-region-migration' },
     titles: { es: 'Multi-Region Data Migration', en: 'Multi-Region Data Migration' },
     seo: {
       es: {
         title: 'Multi-Region Data Migration: Relational to DynamoDB',
-        description: 'Re-architected an inventory datastore to DynamoDB and migrated 10M+ records across regions with under 5 minutes of downtime',
+        description:
+          'Re-architected an inventory datastore to DynamoDB and migrated 10M+ records across regions with under 5 minutes of downtime',
       },
       en: {
         title: 'Multi-Region Data Migration: Relational to DynamoDB',
-        description: 'Re-architected an inventory datastore to DynamoDB and migrated 10M+ records across regions with under 5 minutes of downtime',
+        description:
+          'Re-architected an inventory datastore to DynamoDB and migrated 10M+ records across regions with under 5 minutes of downtime',
       },
     },
     sectionLabels: { es: {}, en: {} },
     type: 'case-study',
-    component: () => import('./MultiRegionMigration').then(m => ({ default: m.default })),
+    component: () => import('./MultiRegionMigration').then((m) => ({ default: m.default })),
     ragReady: true,
     i18nFile: 'src/multi-region-migration-i18n.ts',
     summary: {
       org: 'Amazon WW Grocery',
       period: '2023 – Present',
-      blurb: 'Re-architected an inventory datastore from relational to DynamoDB and migrated it across multiple regions.',
+      blurb:
+        'Re-architected an inventory datastore from relational to DynamoDB and migrated it across multiple regions.',
       stats: [
         { value: '10x', label: 'throughput scalability' },
         { value: '10M+', label: 'records migrated' },

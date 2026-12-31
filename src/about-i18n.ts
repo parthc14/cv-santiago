@@ -1,58 +1,29 @@
+import { articleRegistry } from './articles/registry'
+
 export type AboutLang = 'en'
 
 export const aboutContent = {
   en: {
-    seo: { title: 'About Parth Chitroda', description: 'SDE II at Amazon. Designing scalable distributed systems and operational intelligence.' },
+    seo: { title: 'About Parth Chitroda', description: 'SDE II at Amazon. Building AI tools for incident investigation and distributed inventory systems.' },
     slug: 'about',
     heading: 'Parth Chitroda',
-    subtitle: 'SDE II at Amazon · Systems Architect',
+    subtitle: 'AI & Backend Engineer · SDE II at Amazon',
     location: 'Seattle, WA',
-    lastUpdated: '2021',
-    manifesto: 'Designing high-scale systems that serve millions of operations daily. From e-commerce to cloud infrastructure, I own full-stack systems end-to-end.',
+    lastUpdated: '2026',
+    manifesto: 'I build AI tools for engineers on call and distributed inventory systems for Amazon stores.',
     bio: [
-      'SDE II at Amazon focused on high-scale distributed systems and operational excellence. I design and build systems that handle millions of operations daily, from predictive analytics platforms to serverless microservices.',
-      'End-to-end ownership across architecture → implementation → optimization → operations, collaborating across product, infrastructure, and leadership teams.',
+      'I have 5+ years of experience shipping microservices and automation with Java, Spring Boot, Kafka and Python.',
+      'At Amazon WW Grocery I work across teams, mentor engineers and own services from design through production support.',
     ],
     seeking: '',
     roles: [] as any[],
     timelineHeading: 'Experience',
     timeline: [
-      {
-        period: '2024',
-        role: 'Software Development Engineer II',
-        company: 'Amazon',
-        desc: 'Building and scaling distributed systems. Designed HAWK platform for operational intelligence with subprocess-level bottleneck detection across multiple warehouse sites. Achieved 35% MTTR reduction and 40% process variance reduction.'
-      },
-      {
-        period: '2021–2023',
-        role: 'Software Development Engineer',
-        company: 'Amazon',
-        desc: 'Owned full-stack systems for operational intelligence and real-time data processing. Built microservices for inventory management handling 10K-100K events daily with sub-second latency.'
-      },
+      { period: 'Oct 2023 – Present', role: 'Software Development Engineer II', company: 'Amazon WW Grocery', desc: 'Built an AI ticket investigator and designed systems for inventory transfers, accounting and grocery event processing.' },
+      { period: 'Jul 2021 – Oct 2023', role: 'SDE to SDE II', company: 'Amazon Physical Stores', desc: 'Led the migration of 3+ tools to React and improved performance by 49%.' },
     ],
     projectsHeading: 'Projects',
-    projects: [
-      {
-        name: 'Barcode Linked to Multiple ASINs',
-        href: '/barcode-multi-asin',
-        desc: 'Event-driven system (SNS/SQS + DynamoDB + AWS Batch) that transfers on-hand inventory from discontinued products to their replacements across 600+ stores, projected to save $1.55M annually.'
-      },
-      {
-        name: 'HAWK: Predictive Operations Intelligence Platform',
-        href: '/hawk',
-        desc: 'Multi-site operational intelligence system with subprocess-level bottleneck detection and predictive analytics using hybrid architecture (SNS/Lambda + time-series + ML).'
-      },
-      {
-        name: 'Grocery Identification Microservice',
-        href: '/grocery-identification',
-        desc: 'Near real-time inventory event processing microservice handling 10K-100K events daily with idempotent processing and distributed transaction patterns.'
-      },
-      {
-        name: 'Multi-Region Data Migration',
-        href: '/multi-region-migration',
-        desc: 'Re-architected an inventory datastore from relational to DynamoDB, migrating 10M+ records across regions with under 5 minutes of downtime for 10x throughput at 10% lower cost.'
-      },
-    ],
+    projects: articleRegistry.filter(a => a.summary).map(a => ({ name: a.titles.en, href: '/' + a.id, desc: a.summary!.blurb })),
     educationHeading: 'Education',
     education: [
       {

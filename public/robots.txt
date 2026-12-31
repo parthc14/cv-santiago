@@ -1,7 +1,7 @@
 # Most bots crawl. The best ones read llms.txt → /llms.txt
 #
 # Built by Parth Chitroda — parthchitroda@gmail.com
-# Stack: React 19 · Groq · Vercel Edge
+# Stack: React 19 · OpenAI · Vercel Edge
 
 User-agent: *
 Allow: /

@@ -10,7 +10,7 @@
 
 export const PROFILE = {
   name: 'Parth Chitroda',
-  jobTitle: 'Backend Engineer',
+  jobTitle: 'AI & Backend Engineer',
   company: { name: 'Amazon', url: 'https://www.amazon.com' },
   location: { city: 'Seattle', region: 'WA', country: 'US' },
   email: 'parthchitroda@gmail.com',
@@ -20,7 +20,7 @@ export const PROFILE = {
   github: 'https://github.com/parthc14',
   /** Cal.com event path (cal.com/<this>) for the 30-minute booking button */
   calLink: 'parth-chitroda-agqews/30min',
-  bio: 'Backend engineer building secure, scalable, high-performance microservices and APIs — currently at Amazon WW Grocery.',
+  bio: 'AI and backend engineer building incident investigation tools and distributed inventory systems — currently at Amazon WW Grocery.',
   education: [
     { institution: 'University of Florida', degree: 'M.S., Computer and Information Sciences', dates: 'Aug 2019 – May 2021' },
   ],
@@ -28,7 +28,7 @@ export const PROFILE = {
     { company: 'Amazon WW Grocery', role: 'Software Dev. Engineer II', dates: 'Oct 2023 – Present' },
     { company: 'Amazon Physical Stores', role: 'SDE to SDE II', dates: 'Jul 2021 – Oct 2023' },
   ],
-  knowsAbout: ['Distributed Systems', 'Microservices', 'Event-Driven Architecture', 'AWS', 'Kafka', 'Java', 'Spring Boot'],
+  knowsAbout: ['LangGraph', 'Amazon Bedrock', 'RAG', 'Python', 'Distributed Systems', 'Microservices', 'Event-Driven Architecture', 'AWS', 'Kafka', 'Java', 'Spring Boot'],
 } as const
 
 export const SAME_AS = [PROFILE.linkedin, PROFILE.github]

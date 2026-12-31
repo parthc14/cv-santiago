@@ -53,7 +53,7 @@ const PROOF_POINTS: ProofPoint[] = [
   // -- Articles published (registry.ts) --
   {
     source: 'articles/registry.ts',
-    terms: ['HAWK', 'Grocery Identification'],
+    terms: ['HAWK', 'Grocery Identification', 'AI Ticket Auto-Investigator', 'Omnichannel Store Inventory Accounting', 'Tool Modernization & Performance', 'LangGraph', '136 labeled tickets'],
   },
 ]
 

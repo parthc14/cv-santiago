@@ -183,6 +183,20 @@ export function extractSources(chunks) {
 
 // Keywords that signal the response actually references a given article
 export const ARTICLE_KEYWORDS = {
+  'ai-ticket-investigator': [
+  "ticket investigator",
+  "ticket auto-investigator",
+  "langgraph",
+  "root-cause precision"
+],
+  'omnichannel-inventory': [
+  "omnichannel",
+  "shelf stock"
+],
+  'tool-modernization': [
+  "tool modernization",
+  "angularjs"
+],
   'hawk':                   ['hawk', 'bottleneck', 'predictive eta', 'operational intelligence'],
   'grocery-identification': ['grocery identification', 'grocery-only', 'core inventory'],
   'barcode-multi-asin':     ['multiple asins', 'catalog merge', 'discontinued product', '$1.55m'],
@@ -203,6 +217,9 @@ export function filterSourcesByResponse(sources, responseText) {
 
 // Static article routes — used to generate badges from keywords regardless of RAG
 export const ARTICLE_ROUTES = {
+  'ai-ticket-investigator': { page_path_es: '/ai-ticket-investigator', page_path_en: '/ai-ticket-investigator' },
+  'omnichannel-inventory': { page_path_es: '/omnichannel-inventory', page_path_en: '/omnichannel-inventory' },
+  'tool-modernization': { page_path_es: '/tool-modernization', page_path_en: '/tool-modernization' },
   'hawk':                   { page_path_es: '/hawk', page_path_en: '/hawk' },
   'grocery-identification': { page_path_es: '/grocery-identification', page_path_en: '/grocery-identification' },
   'barcode-multi-asin':     { page_path_es: '/barcode-multi-asin', page_path_en: '/barcode-multi-asin' },

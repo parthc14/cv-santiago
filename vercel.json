@@ -66,6 +66,9 @@
   "rewrites": [
     { "source": "/about", "destination": "/about/index.html" },
     { "source": "/privacy", "destination": "/privacy/index.html" },
+    { "source": "/ai-ticket-investigator", "destination": "/ai-ticket-investigator/index.html" },
+    { "source": "/omnichannel-inventory", "destination": "/omnichannel-inventory/index.html" },
+    { "source": "/tool-modernization", "destination": "/tool-modernization/index.html" },
     { "source": "/hawk", "destination": "/hawk/index.html" },
     { "source": "/grocery-identification", "destination": "/grocery-identification/index.html" },
     { "source": "/barcode-multi-asin", "destination": "/barcode-multi-asin/index.html" },
