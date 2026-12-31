@@ -21,7 +21,7 @@ jobs:
       - name: Run evals
         env:
           CHAT_API_URL: https://santifer.io/api/chat
-          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
         run: npm run evals
       - name: Upload report
         if: always()

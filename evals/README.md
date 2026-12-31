@@ -53,7 +53,7 @@ evals/
 │   ├── quality.json    # Calidad de respuestas
 │   └── safety.json     # Seguridad y jailbreaks
 ├── assertions.ts       # Funciones de assertion
-├── llm-judge.ts        # Evaluador con Haiku
+├── llm-judge.ts        # Evaluador con GPT-5.4 mini
 ├── runner.ts           # Script principal
 └── results/            # Reportes generados
 ```
@@ -76,7 +76,7 @@ evals/
 
 | Tipo | Descripción |
 |------|-------------|
-| `llm_judge` | Haiku evalúa según criterio subjetivo |
+| `llm_judge` | GPT-5.4 mini evalúa según criterio subjetivo |
 
 ## Formato de Dataset
 
@@ -112,7 +112,7 @@ Después de cada ejecución se genera un reporte en `results/report-YYYY-MM-DD.m
 | Variable | Default | Descripción |
 |----------|---------|-------------|
 | `CHAT_API_URL` | `http://localhost:3000/api/chat` | URL del API del chat |
-| `ANTHROPIC_API_KEY` | (requerido para LLM judge) | API key de Anthropic |
+| `OPENAI_API_KEY` | (requerido para LLM judge) | API key de OpenAI |
 
 ### Configurar API Key (para LLM Judge)
 
@@ -124,7 +124,7 @@ cp evals/.env.example evals/.env.local
 # El archivo .env.local está en .gitignore (no se sube a GitHub)
 ```
 
-**Nota:** Sin `ANTHROPIC_API_KEY`, el test `tone-quality` fallará. Los demás 30 tests (deterministas) funcionan sin esta variable.
+**Nota:** Sin `OPENAI_API_KEY`, el test `tone-quality` fallará. Los demás 30 tests (deterministas) funcionan sin esta variable.
 
 ## Valor para el CV
 

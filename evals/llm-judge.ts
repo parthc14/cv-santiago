@@ -1,14 +1,14 @@
 /**
- * LLM Judge usando Claude Haiku para evaluaciones subjetivas
+ * LLM Judge usando GPT-5.4 mini para evaluaciones subjetivas
  */
 
-import Anthropic from '@anthropic-ai/sdk'
+import OpenAI from 'openai'
 
 // Cliente lazy - se inicializa cuando se usa, no al importar el módulo
-let client: Anthropic | null = null
-function getClient(): Anthropic {
+let client: OpenAI | null = null
+function getClient(): OpenAI {
   if (!client) {
-    client = new Anthropic()
+    client = new OpenAI()
   }
   return client
 }
@@ -19,16 +19,16 @@ export interface JudgeResult {
 }
 
 /**
- * Usa Claude Haiku para evaluar si una respuesta cumple criterios subjetivos
+ * Usa GPT-5.4 mini para evaluar si una respuesta cumple criterios subjetivos
  */
 export async function judgeTone(
   response: string,
   criteria: string
 ): Promise<JudgeResult> {
   try {
-    const result = await getClient().messages.create({
-      model: 'claude-haiku-4-5-20251001',
-      max_tokens: 200,
+    const result = await getClient().chat.completions.create({
+      model: 'gpt-5.4-mini',
+      max_completion_tokens: 200,
       messages: [
         {
           role: 'user',
@@ -50,7 +50,7 @@ o
     })
 
     const text =
-      result.content[0].type === 'text' ? result.content[0].text : ''
+      result.choices[0]?.message.content ?? ''
 
     // Limpiar posible markdown del JSON
     const cleanText = text.replace(/```json\n?|\n?```/g, '').trim()

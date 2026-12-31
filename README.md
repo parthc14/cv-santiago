@@ -24,7 +24,7 @@ Static CVs don't show what you can actually build. A PDF lists skills — it doe
 A production-grade interactive portfolio that **demonstrates the skills it describes**: dual-mode AI chatbot (text + voice) with agentic RAG, full LLMOps observability with custom dashboard, 71 automated evals as CI gate, prompt versioning, and a closed-loop that generates tests from production failures.
 
 **Key Features:**
-- **AI Chatbot "Santi"** — Text (Claude Sonnet) + Voice (OpenAI Realtime API). Responds in first person as Santiago. Agentic RAG with hybrid search (pgvector + BM25) and Haiku reranking
+- **AI Chatbot "Santi"** — Text (GPT-5.4 mini) + Voice (OpenAI Realtime API). Responds in first person as Santiago. Agentic RAG with hybrid search (pgvector + BM25) and GPT-5.4 mini reranking
 - **6-Layer Defense** — Keyword detection, canary tokens, fingerprinting, anti-extraction, online safety scoring, adversarial red team. Real-time jailbreak email alerts
 - **71 Automated Evals** — 10 categories: factual accuracy, persona, boundaries, quality, safety, language, RAG quality, multi-turn, source badges, voice quality. CI gate on every push
 - **LLMOps Dashboard** — Private `/ops` with 8 tabs: Overview, Conversations, Costs, RAG, Security, Evals, Voice, System. Real data from Langfuse + Supabase
@@ -42,7 +42,6 @@ A production-grade interactive portfolio that **demonstrates the skills it descr
 ![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=flat&logo=typescript&logoColor=white)
 ![Vite](https://img.shields.io/badge/Vite_7-646CFF?style=flat&logo=vite&logoColor=white)
 ![Tailwind](https://img.shields.io/badge/Tailwind_v4-06B6D4?style=flat&logo=tailwindcss&logoColor=white)
-![Claude](https://img.shields.io/badge/Claude_Sonnet-191919?style=flat&logo=anthropic&logoColor=white)
 ![OpenAI](https://img.shields.io/badge/OpenAI_Realtime-412991?style=flat&logo=openai&logoColor=white)
 ![Langfuse](https://img.shields.io/badge/Langfuse-000000?style=flat&logoColor=white)
 ![Supabase](https://img.shields.io/badge/Supabase-3FCF8E?style=flat&logo=supabase&logoColor=white)
@@ -59,14 +58,14 @@ A production-grade interactive portfolio that **demonstrates the skills it descr
 ```
 User message → FloatingChat.tsx → api/chat.js (Vercel Edge)
                                     ├── System prompt (Langfuse registry + fallback)
-                                    ├── Claude Sonnet (tool_use decision)
+                                    ├── GPT-5.4 mini (tool_use decision)
                                     ├── Agentic RAG (if needed):
                                     │     ├── OpenAI embeddings (text-embedding-3-small)
                                     │     ├── Supabase pgvector (semantic) + full-text (BM25)
-                                    │     └── Claude Haiku (reranking + diversification)
-                                    ├── Claude Sonnet (streaming generation)
+                                    │     └── GPT-5.4 mini (reranking + diversification)
+                                    ├── GPT-5.4 mini (streaming generation)
                                     ├── Langfuse tracing (every span with cost)
-                                    └── waitUntil → Haiku scoring (0ms added latency)
+                                    └── waitUntil → GPT-5.4 mini scoring (0ms added latency)
 
 Voice mode → useVoiceMode.ts → api/voice-token.js → OpenAI Realtime WebSocket
                                   └── api/rag-search.js (function calling for RAG)
@@ -119,7 +118,7 @@ Private, password-protected dashboard with 8 tabs showing real production data:
 
 ## Evals & Testing
 
-71 automated tests across 10 categories. ~70% deterministic (contains, regex, word count), ~30% LLM-as-Judge (Haiku).
+71 automated tests across 10 categories. ~70% deterministic (contains, regex, word count), ~30% LLM-as-Judge (GPT-5.4 mini).
 
 | Category | Tests | Type |
 |----------|-------|------|
@@ -148,7 +147,7 @@ All scripts live in `scripts/` and run via `npm run`:
 | `npm run chats` | `scripts/chats.ts` | View last 50 conversations from Langfuse |
 | `npm run chats -- --full` | `scripts/chats.ts` | Full conversations with messages |
 | `npm run chats -- --jailbreak` | `scripts/chats.ts` | Only jailbreak attempts |
-| `npm run evaluate-traces` | `scripts/evaluate-traces.ts` | Batch eval with Haiku (quality, safety, intent) |
+| `npm run evaluate-traces` | `scripts/evaluate-traces.ts` | Batch eval with GPT-5.4 mini (quality, safety, intent) |
 | `npm run diagnose:rag` | `scripts/diagnose-rag.ts` | RAG quality diagnostic — detects retrieval misses |
 
 ### Prompt & RAG Management
@@ -192,8 +191,7 @@ Open [localhost:5173](http://localhost:5173)
 
 ```bash
 # Core
-ANTHROPIC_API_KEY=           # Claude API (chatbot)
-OPENAI_API_KEY=              # Embeddings + Voice
+OPENAI_API_KEY=              # Chat, evaluations and voice
 
 # RAG
 SUPABASE_URL=                # Supabase project URL
@@ -256,7 +254,7 @@ api/
 evals/
 ├── datasets/                # 10 JSON datasets (71 test cases)
 ├── assertions.ts            # Deterministic assertions
-├── llm-judge.ts             # LLM-as-Judge (Haiku)
+├── llm-judge.ts             # LLM-as-Judge (GPT-5.4 mini)
 └── runner.ts                # Eval runner
 
 scripts/                     # See "Scripts & CLI Tools" section above
@@ -323,7 +321,7 @@ Los CVs estáticos no demuestran lo que realmente sabes construir. Un PDF lista 
 Un portfolio interactivo de nivel producción que **demuestra las habilidades que describe**: chatbot IA dual (texto + voz) con RAG agéntico, observabilidad LLMOps completa con dashboard custom, 71 evals automatizados como CI gate, versionado de prompts, y un closed-loop que genera tests de fallos en producción.
 
 **Funcionalidades:**
-- **Chatbot IA "Santi"** — Texto (Claude Sonnet) + Voz (OpenAI Realtime API). Responde en primera persona como Santiago. RAG agéntico con búsqueda híbrida (pgvector + BM25) y reranking con Haiku
+- **Chatbot IA "Santi"** — Texto (GPT-5.4 mini) + Voz (OpenAI Realtime API). Responde en primera persona como Santiago. RAG agéntico con búsqueda híbrida (pgvector + BM25) y reranking con GPT-5.4 mini
 - **Defensa en 6 capas** — Keyword detection, canary tokens, fingerprinting, anti-extraction, online safety scoring, adversarial red team. Alertas de jailbreak por email en tiempo real
 - **71 Evals automatizados** — 10 categorías: factual, persona, boundaries, quality, safety, language, RAG, multi-turn, source badges, voice. CI gate en cada push
 - **Dashboard LLMOps** — `/ops` privado con 8 pestañas: Overview, Conversations, Costs, RAG, Security, Evals, Voice, System. Datos reales de Langfuse + Supabase
@@ -341,7 +339,6 @@ Un portfolio interactivo de nivel producción que **demuestra las habilidades qu
 ![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=flat&logo=typescript&logoColor=white)
 ![Vite](https://img.shields.io/badge/Vite_7-646CFF?style=flat&logo=vite&logoColor=white)
 ![Tailwind](https://img.shields.io/badge/Tailwind_v4-06B6D4?style=flat&logo=tailwindcss&logoColor=white)
-![Claude](https://img.shields.io/badge/Claude_Sonnet-191919?style=flat&logo=anthropic&logoColor=white)
 ![OpenAI](https://img.shields.io/badge/OpenAI_Realtime-412991?style=flat&logo=openai&logoColor=white)
 ![Langfuse](https://img.shields.io/badge/Langfuse-000000?style=flat&logoColor=white)
 ![Supabase](https://img.shields.io/badge/Supabase-3FCF8E?style=flat&logo=supabase&logoColor=white)
@@ -358,14 +355,14 @@ Un portfolio interactivo de nivel producción que **demuestra las habilidades qu
 ```
 Mensaje → FloatingChat.tsx → api/chat.js (Vercel Edge)
                                ├── System prompt (Langfuse registry + fallback)
-                               ├── Claude Sonnet (decisión tool_use)
+                               ├── GPT-5.4 mini (decisión tool_use)
                                ├── RAG Agéntico (si necesario):
                                │     ├── OpenAI embeddings (text-embedding-3-small)
                                │     ├── Supabase pgvector (semántico) + full-text (BM25)
-                               │     └── Claude Haiku (reranking + diversificación)
-                               ├── Claude Sonnet (generación streaming)
+                               │     └── GPT-5.4 mini (reranking + diversificación)
+                               ├── GPT-5.4 mini (generación streaming)
                                ├── Langfuse tracing (cada span con coste)
-                               └── waitUntil → Haiku scoring (0ms de latencia añadida)
+                               └── waitUntil → GPT-5.4 mini scoring (0ms de latencia añadida)
 
 Modo voz → useVoiceMode.ts → api/voice-token.js → OpenAI Realtime WebSocket
                                 └── api/rag-search.js (function calling para RAG)
@@ -406,7 +403,7 @@ Dashboard privado protegido por contraseña con 8 pestañas mostrando datos real
 
 ## Evals y Testing
 
-71 tests automatizados en 10 categorías. ~70% deterministas, ~30% LLM-as-Judge (Haiku).
+71 tests automatizados en 10 categorías. ~70% deterministas, ~30% LLM-as-Judge (GPT-5.4 mini).
 
 | Categoría | Tests | Tipo |
 |-----------|-------|------|
@@ -435,7 +432,7 @@ Todos los scripts están en `scripts/` y se ejecutan con `npm run`:
 | `npm run chats` | `scripts/chats.ts` | Ver últimas 50 conversaciones de Langfuse |
 | `npm run chats -- --full` | `scripts/chats.ts` | Conversaciones completas con mensajes |
 | `npm run chats -- --jailbreak` | `scripts/chats.ts` | Solo intentos de jailbreak |
-| `npm run evaluate-traces` | `scripts/evaluate-traces.ts` | Eval batch con Haiku (calidad, seguridad, intención) |
+| `npm run evaluate-traces` | `scripts/evaluate-traces.ts` | Eval batch con GPT-5.4 mini (calidad, seguridad, intención) |
 | `npm run diagnose:rag` | `scripts/diagnose-rag.ts` | Diagnóstico de calidad RAG — detecta retrieval misses |
 
 ### Gestión de Prompt y RAG
@@ -468,8 +465,7 @@ Abrir [localhost:5173](http://localhost:5173)
 
 ```bash
 # Core
-ANTHROPIC_API_KEY=           # Claude API (chatbot)
-OPENAI_API_KEY=              # Embeddings + Voz
+OPENAI_API_KEY=              # Chat, evaluaciones y voz
 
 # RAG
 SUPABASE_URL=                # URL del proyecto Supabase
@@ -527,7 +523,7 @@ api/
 evals/
 ├── datasets/                # 10 datasets JSON (71 test cases)
 ├── assertions.ts            # Assertions deterministas
-├── llm-judge.ts             # LLM-as-Judge (Haiku)
+├── llm-judge.ts             # LLM-as-Judge (GPT-5.4 mini)
 └── runner.ts                # Runner de evaluaciones
 
 scripts/                     # Ver sección "Scripts y Herramientas CLI"

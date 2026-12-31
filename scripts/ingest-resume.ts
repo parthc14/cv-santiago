@@ -1,11 +1,11 @@
 /**
- * Resume Ingestion: parse a resume with Groq (mirroring the schema/approach
+ * Resume Ingestion: parse a resume with OpenAI (mirroring the schema/approach
  * from the separate `hiremeai` project's Python resume parser) and upsert
  * the result as RAG chunks into the same Qdrant collection the chatbot
  * already searches (article_id: "resume").
  *
  * Requires env vars:
- *   EMBED_SERVICE_URL, EMBED_API_KEY, QDRANT_URL, QDRANT_API_KEY, GROQ_API_KEY_NEW
+ *   EMBED_SERVICE_URL, EMBED_API_KEY, QDRANT_URL, QDRANT_API_KEY, OPENAI_API_KEY
  *
  * Usage:
  *   npx tsx --tsconfig tsconfig.app.json scripts/ingest-resume.ts
@@ -19,7 +19,7 @@ import { readFileSync, existsSync } from 'node:fs'
 import { resolve, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { createHash } from 'node:crypto'
-import { getGroqClient, GROQ_MODEL } from '../api/_shared/groq.js'
+import { getOpenAIClient, CHAT_MODEL } from '../api/_shared/openai.js'
 import { embedTexts as embedTextsViaService } from '../api/_shared/embeddings.js'
 import {
   qdrantEnsureCollection, qdrantUpsert, qdrantDeleteByArticle,
@@ -95,7 +95,7 @@ const RESUME_SCHEMA_DESCRIPTION = `{
 }`
 
 async function parseResume(resumeText: string): Promise<Resume> {
-  const groq = getGroqClient()
+  const openai = getOpenAIClient()
 
   const systemPrompt = `You are an expert resume parser.
 
@@ -115,9 +115,9 @@ Important rules:
 
   const userPrompt = `Parse the following resume:\n\n${resumeText}`
 
-  const response = await groq.chat.completions.create({
-    model: GROQ_MODEL,
-    reasoning_effort: 'low',
+  const response = await openai.chat.completions.create({
+    model: CHAT_MODEL,
+    reasoning_effort: 'none',
     response_format: { type: 'json_object' },
     messages: [
       { role: 'system', content: systemPrompt },
@@ -190,8 +190,8 @@ function buildChunks(resume: Resume): ResumeChunk[] {
 async function main() {
   console.log('🔄 Resume ingestion starting...\n')
 
-  if (!process.env.EMBED_SERVICE_URL || !process.env.EMBED_API_KEY || !process.env.QDRANT_URL || !process.env.QDRANT_API_KEY || !process.env.GROQ_API_KEY_NEW) {
-    console.log('⚠️  Missing env vars (EMBED_SERVICE_URL, EMBED_API_KEY, QDRANT_URL, QDRANT_API_KEY, GROQ_API_KEY_NEW)')
+  if (!process.env.EMBED_SERVICE_URL || !process.env.EMBED_API_KEY || !process.env.QDRANT_URL || !process.env.QDRANT_API_KEY || !process.env.OPENAI_API_KEY) {
+    console.log('⚠️  Missing env vars (EMBED_SERVICE_URL, EMBED_API_KEY, QDRANT_URL, QDRANT_API_KEY, OPENAI_API_KEY)')
     console.log('   Skipping resume ingestion. Set env vars to enable.\n')
     process.exit(0)
   }
@@ -214,7 +214,7 @@ async function main() {
   }
 
   console.log(`  📝 resume — hash changed: ${hashes[ARTICLE_ID] || 'new'} → ${hash}`)
-  console.log('     → Parsing resume with Groq...')
+  console.log('     → Parsing resume with OpenAI...')
   const resume = await parseResume(resumeText)
 
   const chunks = buildChunks(resume)

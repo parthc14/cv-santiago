@@ -4,13 +4,13 @@
  * Features:
  *   - Change detection via content hashing (skip unchanged articles)
  *   - Chunk splitting for large sections (1000 chars, 200 overlap)
- *   - Contextual retrieval: prepend summary via Groq before embedding
+ *   - Contextual retrieval: prepend summary via OpenAI before embedding
  *   - Self-hosted sentence-transformers (embed-service/) for embeddings (384 dims)
  *   - Upsert to Qdrant `portfolio_chunks` collection
  *
  * Requires env vars:
  *   EMBED_SERVICE_URL, EMBED_API_KEY, QDRANT_URL, QDRANT_API_KEY
- *   GROQ_API_KEY_NEW (optional, for contextual retrieval)
+ *   OPENAI_API_KEY (optional, for contextual retrieval)
  *
  * Usage:
  *   npx tsx --tsconfig tsconfig.app.json scripts/ingest-rag.ts
@@ -26,7 +26,7 @@ import { fileURLToPath } from 'node:url'
 import { createHash } from 'node:crypto'
 import OpenAI from 'openai'
 import { articleRegistry } from '../src/articles/registry.ts'
-import { getGroqClient, GROQ_MODEL } from '../api/_shared/groq.js'
+import { getOpenAIClient, CHAT_MODEL } from '../api/_shared/openai.js'
 import { embedTexts as embedTextsViaService } from '../api/_shared/embeddings.js'
 import {
   qdrantEnsureCollection, qdrantUpsert, qdrantDeleteByArticle,
@@ -50,9 +50,9 @@ const EMBEDDING_BATCH_SIZE = 20 // batched for consistency with the previous Ope
 // Clients
 // ---------------------------------------------------------------------------
 
-function getGroq(): OpenAI | null {
-  if (!process.env.GROQ_API_KEY_NEW) return null
-  return getGroqClient()
+function getOpenAI(): OpenAI | null {
+  if (!process.env.OPENAI_API_KEY) return null
+  return getOpenAIClient()
 }
 
 // ---------------------------------------------------------------------------
@@ -152,16 +152,16 @@ function splitChunk(chunk: Chunk): Chunk[] {
 }
 
 // ---------------------------------------------------------------------------
-// Contextual retrieval: prepend summary via Groq
+// Contextual retrieval: prepend summary via OpenAI
 // ---------------------------------------------------------------------------
 
 async function addContextualSummaries(
   chunks: Chunk[],
   articleTitle: string,
-  groq: OpenAI | null,
+  openai: OpenAI | null,
 ): Promise<string[]> {
-  if (!groq) {
-    console.log('    (no GROQ_API_KEY_NEW — skipping contextual retrieval)')
+  if (!openai) {
+    console.log('    (no OPENAI_API_KEY — skipping contextual retrieval)')
     return chunks.map(c => c.content)
   }
 
@@ -169,10 +169,10 @@ async function addContextualSummaries(
 
   for (const chunk of chunks) {
     try {
-      const response = await groq.chat.completions.create({
-        model: GROQ_MODEL,
-        max_tokens: 100,
-        reasoning_effort: 'low',
+      const response = await openai.chat.completions.create({
+        model: CHAT_MODEL,
+        max_completion_tokens: 100,
+        reasoning_effort: 'none',
         messages: [{
           role: 'user',
           content: `This chunk is from the article "${articleTitle}", section "${chunk.metadata.section_id}". Give a 1-2 sentence context summary that would help retrieve this chunk when relevant. Be specific about what information this chunk contains.\n\nChunk:\n${chunk.content.slice(0, 500)}`,
@@ -236,7 +236,7 @@ async function main() {
     process.exit(0) // Exit gracefully so build continues
   }
 
-  const groq = getGroq()
+  const openai = getOpenAI()
 
   await qdrantEnsureCollection()
 
@@ -285,7 +285,7 @@ async function main() {
 
     // Contextual retrieval summaries
     const articleTitle = article?.titles.en || articleId
-    const enrichedTexts = await addContextualSummaries(splitChunks, articleTitle, groq)
+    const enrichedTexts = await addContextualSummaries(splitChunks, articleTitle, openai)
 
     // Embed
     console.log(`     → Embedding ${enrichedTexts.length} chunks...`)

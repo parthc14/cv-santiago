@@ -1,5 +1,5 @@
 import { Langfuse } from 'langfuse'
-import { getGroqClient, GROQ_MODEL } from './_shared/groq.js'
+import { getOpenAIClient, CHAT_MODEL } from './_shared/openai.js'
 import {
   searchPortfolio, formatChunksForContext, calcCost,
   filterSourcesByResponse, detectMentionedArticles, HOME_SOURCE,
@@ -23,30 +23,30 @@ function getLangfuse() {
 }
 
 // ---------------------------------------------------------------------------
-// Groq reasoning layer — turns raw RAG chunks into a verified answer
+// OpenAI reasoning layer — turns raw RAG chunks into a verified answer
 // ---------------------------------------------------------------------------
 
 const VOICE_OVERRIDE = `Respuesta para conversación hablada. Max 2-3 frases. Sin markdown ni links. Lenguaje natural hablado. Sé preciso con datos del contexto — nunca inventes. SIEMPRE habla en PRIMERA PERSONA como Parth — nunca en tercera persona ("Parth hizo..."), sino "Yo hice...", "Construí...", "Mi proyecto...".`
 
-async function reasonWithGroq(query, formattedChunks, span, langfuse) {
+async function reasonWithOpenAI(query, formattedChunks, span, langfuse) {
   const t0 = Date.now()
-  const reasoningSpan = span?.span({ name: 'groq-reasoning', metadata: { query } })
-  const groq = getGroqClient()
+  const reasoningSpan = span?.span({ name: 'openai-reasoning', metadata: { query } })
+  const openai = getOpenAIClient()
 
   try {
     const { text: systemPromptText } = await getSystemPrompt(langfuse)
 
     const response = await Promise.race([
-      groq.chat.completions.create({
-        model: GROQ_MODEL,
-        max_tokens: 300,
-        reasoning_effort: 'low',
+      openai.chat.completions.create({
+        model: CHAT_MODEL,
+        max_completion_tokens: 300,
+        reasoning_effort: 'none',
         messages: [
           { role: 'system', content: `${systemPromptText}\n\n${VOICE_OVERRIDE}` },
           { role: 'user', content: `${query}\n\nContext from your portfolio:\n${formattedChunks}` },
         ],
       }),
-      new Promise((_, reject) => setTimeout(() => reject(new Error('Groq reasoning timeout (>3s)')), 3000)),
+      new Promise((_, reject) => setTimeout(() => reject(new Error('OpenAI reasoning timeout (>3s)')), 3000)),
     ])
 
     const answer = response.choices?.[0]?.message?.content || ''
@@ -60,7 +60,7 @@ async function reasonWithGroq(query, formattedChunks, span, langfuse) {
         inputTokens,
         outputTokens,
         latencyMs,
-        cost: calcCost(GROQ_MODEL, inputTokens, outputTokens),
+        cost: calcCost(CHAT_MODEL, inputTokens, outputTokens),
       },
     })
 
@@ -80,7 +80,7 @@ export default async function handler(req) {
     return new Response('Method not allowed', { status: 405 })
   }
 
-  const groq = getGroqClient()
+  const openai = getOpenAIClient()
 
   try {
     const { query, traceId, currentPage } = await req.json()
@@ -110,7 +110,7 @@ export default async function handler(req) {
     const t0 = Date.now()
 
     try {
-      const ragResult = await searchPortfolio(query, ragSpan, groq)
+      const ragResult = await searchPortfolio(query, ragSpan, openai)
 
       const formattedChunks = ragResult.chunks
         ? formatChunksForContext(ragResult.chunks)
@@ -126,14 +126,14 @@ export default async function handler(req) {
         },
       })
 
-      // Latency budget: skip Groq reasoning if RAG already took >1.5s
+      // Latency budget: skip OpenAI reasoning if RAG already took >1.5s
       const ragElapsedMs = Date.now() - t0
       const reasonedAnswer = (ragResult.chunks && ragElapsedMs <= 1500)
-        ? await reasonWithGroq(query, formattedChunks, trace, langfuse)
+        ? await reasonWithOpenAI(query, formattedChunks, trace, langfuse)
         : null
 
-      // Tier 1: Groq + RAG → reasoned answer
-      // Tier 2: RAG only (Groq failed) → raw chunks
+      // Tier 1: OpenAI + RAG → reasoned answer
+      // Tier 2: RAG only (OpenAI failed) → raw chunks
       // Tier 3: both failed → handled by catch below
       const context = reasonedAnswer || formattedChunks
 

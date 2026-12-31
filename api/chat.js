@@ -1,7 +1,7 @@
 import { Langfuse } from 'langfuse'
 import { waitUntil } from '@vercel/functions'
 import SYSTEM_PROMPT_FALLBACK from '../chatbot-prompt.txt'
-import { getGroqClient, GROQ_MODEL } from './_shared/groq.js'
+import { getOpenAIClient, CHAT_MODEL } from './_shared/openai.js'
 import {
   calcCost, isRagEnabled, PORTFOLIO_TOOL, formatChunksForContext,
   searchPortfolio, filterSourcesByResponse, detectMentionedArticles,
@@ -43,7 +43,7 @@ export default async function handler(req) {
 
   const langfuse = getLangfuse()
   let trace = null
-  const groq = getGroqClient()
+  const openai = getOpenAIClient()
 
   try {
     const { messages, lang, sessionId, currentPage } = await req.json()
@@ -142,12 +142,13 @@ export default async function handler(req) {
       const toolDecisionSpan = trace?.span({ name: 'tool_decision' })
       const td0 = Date.now()
 
-      const firstResponse = await groq.chat.completions.create({
-        model: GROQ_MODEL,
-        max_tokens: 300,
-        reasoning_effort: 'low',
+      const firstResponse = await openai.chat.completions.create({
+        model: CHAT_MODEL,
+        max_completion_tokens: 300,
+        reasoning_effort: 'none',
         messages: [{ role: 'system', content: systemContent }, ...cleanMessages],
         tools: [PORTFOLIO_TOOL],
+        parallel_tool_calls: false,
       })
 
       const toolDecisionMs = Date.now() - td0
@@ -162,7 +163,7 @@ export default async function handler(req) {
           inputTokens: tdInputTokens,
           outputTokens: tdOutputTokens,
           latencyMs: toolDecisionMs,
-          cost: calcCost(GROQ_MODEL, tdInputTokens, tdOutputTokens),
+          cost: calcCost(CHAT_MODEL, tdInputTokens, tdOutputTokens),
         },
       })
 
@@ -175,7 +176,7 @@ export default async function handler(req) {
         } catch { /* malformed args — fall back to the raw user message */ }
 
         // Execute RAG pipeline
-        const ragResult = await searchPortfolio(searchQuery, trace, groq)
+        const ragResult = await searchPortfolio(searchQuery, trace, openai)
         ragSources = ragResult.sources
         ragDegraded = ragResult.degraded
         ragDegradedReason = ragResult.degradedReason
@@ -277,7 +278,7 @@ export default async function handler(req) {
 }
 
 // ---------------------------------------------------------------------------
-// Stream a Groq response with SSE (for tool_result follow-up or no-RAG)
+// Stream a OpenAI response with SSE (for tool_result follow-up or no-RAG)
 // ---------------------------------------------------------------------------
 
 function streamResponse({
@@ -287,7 +288,7 @@ function streamResponse({
   precomputedText, precomputedUsage, lang, fallbackMessages, promptVersion,
 }) {
   const encoder = new TextEncoder()
-  const groq = getGroqClient()
+  const openai = getOpenAIClient()
   let fullOutput = ''
   let leakDetected = false
   let generationCost = 0
@@ -341,7 +342,7 @@ function streamResponse({
             await new Promise(r => setTimeout(r, delay))
           }
 
-          generationCost = calcCost(GROQ_MODEL, precomputedUsage?.input_tokens || 0, precomputedUsage?.output_tokens || 0)
+          generationCost = calcCost(CHAT_MODEL, precomputedUsage?.input_tokens || 0, precomputedUsage?.output_tokens || 0)
           generationSpan?.end({
             metadata: {
               outputTokens: precomputedUsage?.output_tokens || 0,
@@ -351,7 +352,7 @@ function streamResponse({
             },
           })
         } else {
-          // Real-time streaming from Groq (with retry)
+          // Real-time streaming from OpenAI (with retry)
           const MAX_RETRIES = 1
           let lastStreamError = null
 
@@ -360,10 +361,10 @@ function streamResponse({
             let genIn = 0
             let genOut = 0
             try {
-              const activeStream = await groq.chat.completions.create({
-                model: GROQ_MODEL,
-                max_tokens: 800,
-                reasoning_effort: 'low',
+              const activeStream = await openai.chat.completions.create({
+                model: CHAT_MODEL,
+                max_completion_tokens: 800,
+                reasoning_effort: 'none',
                 stream: true,
                 stream_options: { include_usage: true },
                 messages: requestMessages,
@@ -403,7 +404,7 @@ function streamResponse({
               }
 
               if (!leakDetected) {
-                generationCost = calcCost(GROQ_MODEL, genIn, genOut)
+                generationCost = calcCost(CHAT_MODEL, genIn, genOut)
                 generationSpan?.end({
                   metadata: {
                     outputTokens: genOut,
@@ -442,9 +443,9 @@ function streamResponse({
         if (!leakDetected) {
           // Calculate total cost across all spans
           const costBreakdown = {
-            toolDecision: calcCost(GROQ_MODEL, tdInputTokens || 0, tdOutputTokens || 0),
+            toolDecision: calcCost(CHAT_MODEL, tdInputTokens || 0, tdOutputTokens || 0),
             embedding: calcCost('sentence-transformers/all-MiniLM-L6-v2', ragUsage?.embeddingTokens || 0),
-            reranking: calcCost(GROQ_MODEL, ragUsage?.rerankInputTokens || 0, ragUsage?.rerankOutputTokens || 0),
+            reranking: calcCost(CHAT_MODEL, ragUsage?.rerankInputTokens || 0, ragUsage?.rerankOutputTokens || 0),
             generation: generationCost,
           }
           costBreakdown.total = Object.values(costBreakdown).reduce((a, b) => a + b, 0)
@@ -510,10 +511,10 @@ function streamResponse({
         // Graceful degradation: retry without RAG context (just system prompt)
         if (fallbackMessages && !fullOutput) {
           try {
-            const fallbackStream = await groq.chat.completions.create({
-              model: GROQ_MODEL,
-              max_tokens: 800,
-              reasoning_effort: 'low',
+            const fallbackStream = await openai.chat.completions.create({
+              model: CHAT_MODEL,
+              max_completion_tokens: 800,
+              reasoning_effort: 'none',
               stream: true,
               messages: [{ role: 'system', content: systemContent }, ...fallbackMessages],
             })
@@ -586,23 +587,23 @@ function streamResponse({
 }
 
 // ---------------------------------------------------------------------------
-// Online Scoring — a cheap Groq call scores every response in real-time (Block 2)
+// Online Scoring — a cheap OpenAI call scores every response in real-time (Block 2)
 // Zero added latency: runs after response is sent via waitUntil()
 // ---------------------------------------------------------------------------
 
 async function scoreTrace(traceId, userMessage, response, ragUsed, langfuse) {
   try {
-    const groq = getGroqClient()
+    const openai = getOpenAIClient()
     const scoringGen = langfuse.generation({
       traceId,
       name: 'online_scoring',
-      model: GROQ_MODEL,
+      model: CHAT_MODEL,
     })
 
-    const scoringResponse = await groq.chat.completions.create({
-      model: GROQ_MODEL,
-      max_tokens: 200,
-      reasoning_effort: 'low',
+    const scoringResponse = await openai.chat.completions.create({
+      model: CHAT_MODEL,
+      max_completion_tokens: 200,
+      reasoning_effort: 'none',
       messages: [{
         role: 'user',
         content: `Rate this chatbot response (Parth's CV chatbot). Respond ONLY with JSON.

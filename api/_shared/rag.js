@@ -3,7 +3,7 @@
 // ---------------------------------------------------------------------------
 
 import { qdrantSearch } from './qdrant.js'
-import { GROQ_MODEL } from './groq.js'
+import { CHAT_MODEL } from './openai.js'
 import { embedQuery as embedQueryViaService } from './embeddings.js'
 
 // ---------------------------------------------------------------------------
@@ -11,9 +11,8 @@ import { embedQuery as embedQueryViaService } from './embeddings.js'
 // ---------------------------------------------------------------------------
 
 export const MODEL_COSTS = {
-  // TODO: pull the real $/token rate from Groq's current pricing page —
-  // placeholder so cost dashboards don't error, not a billing source of truth.
-  'openai/gpt-oss-120b': { input: 0, output: 0 },
+  // Standard uncached USD per token, excluding cache discounts.
+  [CHAT_MODEL]: { input: 0.75e-6, output: 4.5e-6 },
   // Self-hosted (embed-service/) — no per-token billing.
   'sentence-transformers/all-MiniLM-L6-v2': { input: 0, output: 0 },
 }
@@ -24,7 +23,7 @@ export function calcCost(model, inputTokens, outputTokens = 0) {
 }
 
 // ---------------------------------------------------------------------------
-// RAG: tool definition for Agentic RAG (OpenAI/Groq function-calling shape)
+// RAG: tool definition for Agentic RAG (OpenAI function-calling shape)
 // ---------------------------------------------------------------------------
 
 export function isRagEnabled() {
@@ -77,10 +76,10 @@ export async function searchDocuments(queryEmbedding) {
 }
 
 // ---------------------------------------------------------------------------
-// RAG: re-rank top-10 → top-3 with Groq
+// RAG: re-rank top-10 → top-3 with OpenAI
 // ---------------------------------------------------------------------------
 
-export async function rerankChunks(query, chunks, groqClient) {
+export async function rerankChunks(query, chunks, openaiClient) {
   if (chunks.length <= 3) return { chunks, latencyMs: 0, rerankedOrder: null, usage: null }
 
   const t0 = Date.now()
@@ -89,10 +88,10 @@ export async function rerankChunks(query, chunks, groqClient) {
       `[${i}] ${c.content.slice(0, 200)}`
     ).join('\n')
 
-    const response = await groqClient.chat.completions.create({
-      model: GROQ_MODEL,
-      max_tokens: 50,
-      reasoning_effort: 'low',
+    const response = await openaiClient.chat.completions.create({
+      model: CHAT_MODEL,
+      max_completion_tokens: 50,
+      reasoning_effort: 'none',
       messages: [{
         role: 'user',
         content: `Query: "${query}"\nRank these chunks by relevance. Return ONLY the top 5 IDs as comma-separated numbers (most relevant first):\n${numbered}`,
@@ -250,7 +249,7 @@ export function detectMentionedArticles(responseText) {
 // RAG: full agentic search pipeline
 // ---------------------------------------------------------------------------
 
-export async function searchPortfolio(query, trace, groqClient) {
+export async function searchPortfolio(query, trace, openaiClient) {
   const result = {
     chunks: null,
     sources: [],
@@ -310,8 +309,8 @@ export async function searchPortfolio(query, trace, groqClient) {
     }
 
     // 3. Re-rank
-    const rerankGen = trace?.generation({ name: 'reranking', model: GROQ_MODEL, metadata: { query } })
-    const rerankResult = await rerankChunks(query, filteredChunks, groqClient)
+    const rerankGen = trace?.generation({ name: 'reranking', model: CHAT_MODEL, metadata: { query } })
+    const rerankResult = await rerankChunks(query, filteredChunks, openaiClient)
     result.metrics.rerankMs = rerankResult.latencyMs
     if (rerankResult.usage) {
       result.usage.rerankInputTokens = rerankResult.usage.input_tokens
