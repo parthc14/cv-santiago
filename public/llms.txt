@@ -1,6 +1,6 @@
 # Parth Chitroda
 
-> Backend Engineer · Distributed Systems · Microservices — Software Dev. Engineer II at Amazon WW Grocery
+> AI & Backend Engineer · Distributed Systems · Microservices — Software Dev. Engineer II at Amazon WW Grocery
 
 ## Contact & Availability
 
@@ -19,12 +19,16 @@ Software Engineer with 5+ years of experience designing, developing, and maintai
 ### Amazon WW Grocery — Seattle, WA
 **Software Dev. Engineer II — Oct 2023 – Present**
 
+**AI Ticket Auto-Investigator** — [Case Study](https://ctrlaltparth.tech/ai-ticket-investigator)
+- LangGraph, Amazon Bedrock Claude and RAG over an S3 knowledge base. OCR and PII redaction precede bounded tool use. Sev-2 and more severe tickets require human review before customer communication.
+- First pass from 30–60 minutes to ~60 seconds at ~$0.30 per ticket, recovering ~7 hours per rotation. Precision improved from 62% to 89% on 136 labeled tickets.
+
 **Barcode Linked to Multiple ASINs** — [Case Study](https://ctrlaltparth.tech/barcode-multi-asin)
 - Drove design and implementation across 3 partner teams, mentoring 5+ junior engineers to build a system that automatically transfers on-hand inventory from a discontinued product to its replacement across 600+ stores, projected to save $1.55M annually.
 - Built an event-driven pipeline using AWS SNS and SQS to ingest catalog merge signals and DynamoDB to track each merge through completion, cutting reconciliation from thousands of hours to under 24 hours.
 - Ran a scheduled AWS Batch job that re-checks inventory on a cadence and moves stock until it fully clears, using S3 snapshots for lookups and DynamoDB TTL for automatic cleanup.
 
-**Omnichannel Store Inventory Accounting**
+**Omnichannel Store Inventory Accounting** — [Case Study](https://ctrlaltparth.tech/omnichannel-inventory)
 - Implemented the design that brought SOP changes to enable real-time unit-level tracking of previously untracked customer-facing shelf stock, driving approximately $1M of unaccounted inventory across 15 planned US sites into accurate financial reporting.
 - Designed the inventory-accounting foundation for a new store format that unifies in-store retail and online fulfillment, recording every inventory movement across 15+ associate tools into the Amazon financial ledger.
 - Designed the online-availability model that reserves a portion of shelf stock for walk-in customers, preventing the store from overselling online what in-store shoppers are actively buying.
@@ -37,12 +41,12 @@ Software Engineer with 5+ years of experience designing, developing, and maintai
 **Grocery Identification Microservice** — [Case Study](https://ctrlaltparth.tech/grocery-identification)
 - Designed a near real-time event processing layer consuming 10K-100K inventory updates/day using Kafka-style queue-based messaging to distinguish grocery items from Amazon Core Inventory.
 - Built scalable queue-based infrastructure using serverless compute to deliver reliable processing and retries, enabling 6+ dependent services to consume grocery-only events with zero code changes.
-- Centralized filtering logic in an existing microservice, reducing duplication across microservices and improving long-term maintainability.
+- Led three engineers from design through deployment and production support.
 
 ### Amazon Physical Stores — Seattle, WA
 **SDE to SDE II — Jul 2021 – Oct 2023**
 
-**Tool Modernization & Performance**
+**Tool Modernization & Performance** — [Case Study](https://ctrlaltparth.tech/tool-modernization)
 - Led migration of 3+ tools from AngularJS to React, designing an incremental rollout with feature flags and automated test strategies for safe, reversible deployments.
 - Optimized application performance by 49% through profiling and dependency optimization, saving $68 per user; saved $63K/month through workflow automation.
 
@@ -55,11 +59,12 @@ Software Engineer with 5+ years of experience designing, developing, and maintai
 - **Languages:** Java, Kotlin, Python, JavaScript, TypeScript, SQL
 - **Backend:** Spring Boot, Kafka, RESTful APIs, Microservices, Event-Driven Architecture, Distributed Systems, Reliability, ElastiCache
 - **Cloud & Infra:** AWS, Azure, Lambda, API Gateway, SQS, SageMaker, EC2, S3, DynamoDB, MySQL, PostgreSQL, Docker, Kubernetes
+- **AI/ML:** Amazon Bedrock, Claude, LangGraph, RAG, Guardrails, LLM Integration, Prompt Engineering
 - **Practices & Tools:** CI/CD, Jenkins, GitHub, TDD, Code Reviews, Pair Programming, Agile/XP, LLM Integration
 
 ## About This Site
 
-Interactive CV with an AI chatbot answering questions about my background, grounded via RAG over my actual resume (self-hosted sentence-transformers embeddings + Qdrant vector search), powered by an LLM via Groq. Built with React 19, TypeScript, Vite, and Tailwind CSS; pre-rendered and hosted on Vercel.
+Interactive CV with an AI chatbot answering questions about my background, grounded via RAG over my actual resume (self-hosted sentence-transformers embeddings + Qdrant vector search), powered by an LLM via OpenAI. Built with React 19, TypeScript, Vite, and Tailwind CSS; pre-rendered and hosted on Vercel.
 
 ## How to Reach Me
 

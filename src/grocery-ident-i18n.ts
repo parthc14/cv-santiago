@@ -13,14 +13,14 @@ export const groceryIdentContent = {
         title: 'Overview',
         content: [
           'Built at Amazon WW Grocery, the Grocery Identification Microservice processes 10K-100K inventory updates per day in near real-time.',
-          'This service provides the foundation for inventory accuracy, supply chain optimization, and operational decision-making across grocery stores.',
+          'I led three engineers from design reviews through automated tests, deployment, monitoring and production support. Six or more dependent services received grocery-only events without changing their code.',
         ],
       },
       requirements: {
         title: 'Key Requirements',
         items: [
           'Process 10,000 to 100,000 inventory events daily',
-          'Sub-second latency for event processing',
+          'Near real-time delivery of grocery updates',
           'High availability and fault tolerance',
           'Scalable to handle peak traffic periods',
           'Integration with downstream systems (inventory management, analytics)',
@@ -70,10 +70,9 @@ export const groceryIdentContent = {
       impact: {
         title: 'Business Impact',
         content: [
-          'Provides real-time inventory visibility for store managers and supply chain teams',
-          'Enables proactive inventory management and reduces stock-outs',
-          'Foundation for ML models that predict demand and optimize shelf space',
-          'Improved operational efficiency across store network',
+          'Separates grocery events from Amazon Core Inventory before delivery',
+          'Supports 6+ downstream services without requiring consumer code changes',
+          'Processes 10K–100K inventory updates per day with automatic retries',
         ],
       },
       learnings: {

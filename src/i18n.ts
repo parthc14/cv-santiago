@@ -2,39 +2,35 @@ export type Lang = 'en'
 
 export const seo = {
   en: {
-    title: 'Parth Chitroda | Software Engineer',
+    title: 'Parth Chitroda | AI & Backend Engineer',
     description:
-      'SDE II at Amazon. Designing scalable distributed systems and operational intelligence. Seattle, WA. Java, Kotlin, Python, TypeScript.',
+      'SDE II at Amazon. Building AI tools for incident investigation and distributed inventory systems. Seattle, WA. Java, Kotlin, Python, TypeScript.',
   },
 };
 
 export const translations = {
   en: {
-    greeting: 'shipping scalable systems at Amazon',
-    greetingRoles: ['SDE II', 'Systems Designer', 'Infrastructure Architect'],
-    pillLabels: ['Builder', 'Systems Thinker'],
+    greeting: 'Software Development Engineer II at Amazon',
+    greetingRoles: ['AI-powered incident investigation', 'Distributed inventory systems', 'Event-driven microservices'],
     email: 'parthchitroda@gmail.com',
     role: '',
     story: {
-      context: 'Designing high-scale systems that serve millions of operations daily.',
-      reflections: ['Systems that scale.', 'Impact that compounds.'],
+      context: 'I build systems for engineers on call and teams running stores.',
+      reflections: ['An incident arrives.', 'Where do you look first?'],
       hookParagraphs: [
-        ['Building predictive operations intelligence at Amazon.'],
-        [
-          'From e-commerce to cloud infrastructure.',
-          '*Owned* +full-stack systems end-to-end+.',
-        ],
+        ['An engineer used to spend 30–60 minutes gathering evidence.'],
+        ['I built an investigator that ranks likely causes in *about a minute*.'],
       ],
-      why: 'At Amazon I built HAWK, a multi-site operational intelligence platform. I also have a growing interest in AI and automation — exploring how LLMs and intelligent agents can enhance operational systems.',
+      why: 'At Amazon WW Grocery, I build distributed services and AI tools. My ticket investigator combines production evidence with runbooks to give on-call engineers a starting point.',
       seeking: [
-        'Solving hard distributed systems problems.',
-        'Teams tackling infrastructure challenges.',
-        'Exploring AI driven automations to make life simpler for myself.',
+        'I measured precision against 136 labeled tickets.',
+        'Prompt tuning and retrieval raised it from 62% to 89%.',
+        'That saves about seven hours per on-call rotation.',
       ],
       nav: [
         { icon: 'briefcase', label: 'My path', href: '#experience' },
         { icon: 'folder', label: 'Projects', href: '#projects' },
-        { icon: 'zap', label: 'AI & Automation', href: '#ai-automation' },
+        { icon: 'zap', label: 'Applied AI', href: '#ai-automation' },
         { icon: 'mail', label: "Let's talk", href: '#contact' },
         { icon: 'bot', label: 'Ask me', href: '#chat', highlight: true },
       ],
@@ -97,36 +93,19 @@ export const translations = {
       ],
     },
     projects: {
-      title: 'Work Summary',
+      title: 'Selected projects',
       desc: 'Deep dives into systems I designed and shipped — architecture, trade-offs, and impact.',
-      cta: 'Read more about this',
+      cta: 'Read case study',
       askCta: 'Ask my chatbot',
     },
     aiAutomation: {
-      title: 'AI & Automation Interest',
-      subtitle: 'Combining systems expertise with AI to build smarter operations',
-      desc: 'Growing interest in exploring how AI and automation can enhance operational systems, developer productivity, and system intelligence.',
+      title: 'Applied AI Engineering',
+      desc: 'How I built and evaluated the ticket investigator.',
       sections: [
-        {
-          icon: 'sparkles',
-          title: 'LLM Integration',
-          desc: 'Integrating Claude, GPT models, and other LLMs into systems for intelligent automation and decision-making',
-        },
-        {
-          icon: 'zap',
-          title: 'Workflow Automation',
-          desc: 'Building automated systems using modern AI tools to reduce manual toil and improve operational efficiency',
-        },
-        {
-          icon: 'bot',
-          title: 'Intelligent Agents',
-          desc: 'Designing agentic systems that can make decisions, take actions, and adapt based on operational context',
-        },
-        {
-          icon: 'trending-up',
-          title: 'AI-Driven Operations',
-          desc: 'Applying AI to operational intelligence, predictive analytics, anomaly detection, and system optimization',
-        },
+        { icon: 'sparkles', title: 'Workflow design', desc: 'LangGraph coordinates classification, OCR and redaction before Claude receives the evidence.' },
+        { icon: 'zap', title: 'Retrieval', desc: 'A curated S3 knowledge base supplies runbooks and similar incidents to the model on Amazon Bedrock.' },
+        { icon: 'bot', title: 'Human review', desc: 'Schema checks validate findings. For Sev-2 and higher severity tickets, Slack alerts the on-call engineer before customer communication.' },
+        { icon: 'trending-up', title: 'Evaluation', desc: 'I tracked precision on 136 labeled tickets alongside latency and cost per investigation.' },
       ],
     },
     techStack: {
@@ -138,19 +117,19 @@ export const translations = {
         },
         {
           name: 'Cloud & Infrastructure',
-          items: ['AWS (Lambda, API Gateway, DynamoDB, SQS, SageMaker, EC2)', 'Docker', 'Kubernetes', 'CI/CD'],
+          items: ['AWS (Lambda, API Gateway, DynamoDB, SQS, SageMaker, EC2)', 'Azure', 'Docker', 'Kubernetes', 'CI/CD'],
         },
         {
           name: 'Databases',
-          items: ['DynamoDB', 'PostgreSQL', 'Time-series DBs', 'Elasticsearch'],
+          items: ['DynamoDB', 'PostgreSQL', 'ElastiCache', 'MySQL'],
         },
         {
-          name: 'AI Tools',
-          items: ['Claude API', 'GitHub Copilot', 'SageMaker', 'Prompt Engineering', 'LLM Integration'],
+          name: 'AI & ML',
+          items: ['Amazon Bedrock', 'Claude', 'LangGraph', 'RAG', 'Guardrails', 'Prompt Engineering', 'LLM Integration'],
         },
         {
-          name: 'Monitoring',
-          items: ['CloudWatch', 'X-Ray', 'Application Performance Monitoring', 'Custom Metrics'],
+          name: 'Backend',
+          items: ['Spring Boot', 'Kafka', 'REST APIs', 'Microservices', 'Distributed Systems'],
         },
       ],
     },
@@ -162,14 +141,10 @@ export const translations = {
         role: 'Software Development Engineer II',
         period: 'October 2023 – Present',
         highlights: [
-          'HAWK: Predictive Operations Intelligence — Multi-site operational intelligence platform with subprocess-level bottleneck detection, comparative performance benchmarking, and predictive ETAs.',
-          'Architected hybrid system (SNS/Lambda, time-series + NoSQL, SageMaker + LLM) achieving sub-200ms latency, reducing MTTR by ~35% and process variance by 40%.',
-          'Built time-series analytics engine surfacing cyclical patterns; increased manager adoption from 30% to 85% and reduced unplanned overtime by 25%.',
-          'Grocery Identification Microservice — Owned end-to-end design of near real-time event processing service consuming 10K-100K inventory updates/day.',
-          'Built scalable queue-based infrastructure with serverless compute and retry logic, enabling 6+ services to consume events with zero code changes.',
-          'Led 3 engineers through system design reviews, implementation, code reviews, automated testing, deployment, and monitoring.',
-          'Multi-Region Data Migration — Re-architected inventory datastore from relational to NoSQL (DynamoDB), achieving 10x throughput scalability while reducing infrastructure costs by 10%.',
-          'Designed and executed zero-downtime migration of 10M+ records with < 5 minutes downtime and comprehensive validation across multiple regions.',
+          'Built an AI ticket investigator that ranks root causes in about 60 seconds at roughly $0.30 per ticket. I lead one developer and am driving adoption across three teams.',
+          'Coordinated three partner teams and mentored 5+ engineers to automate inventory transfers across 600+ stores, with projected annual savings of $1.55M.',
+          'Designed inventory accounting and online reservations for 15 planned US sites, covering about $1M of previously untracked stock.',
+          'Led three engineers delivering a grocery event service that handles 10K–100K updates daily for 6+ services without consumer code changes.',
         ],
       },
       amazonStores: {
@@ -178,10 +153,8 @@ export const translations = {
         role: 'SDE to SDE II',
         period: 'July 2021 – October 2023',
         highlights: [
-          'Cloud & Infrastructure Migration — Migrated high-traffic backend microservice to serverless Lambda + API Gateway architecture, reducing infrastructure costs by 50%.',
-          'Developed migration scripts for 100+ fulfillment centers worldwide, orchestrating SKU data transfer and enabling full deprecation of legacy warehouse management system.',
-          'Tool Modernization & Performance — Led migration of 3+ internal tools from AngularJS to React, designing incremental rollout with feature flags for safe, reversible production deployments.',
-          'Optimized web application performance by 49% (5s to 2.4s) through bundle analysis and dependency optimization, saving ~$68 per user in operational costs.',
+          'Led the migration of 3+ tools from AngularJS to React using feature flags and automated tests for reversible releases.',
+          'Improved performance by 49%, saving $68 per user. Separately, workflow automation saved $63K per month.',
         ],
       },
     },
@@ -254,7 +227,7 @@ export const translations = {
       },
       prompts: [
         { query: "What's your experience with distributed systems?", icon: 'zap', label: 'Distributed Systems' },
-        { query: 'Tell me about HAWK', icon: 'brain', label: 'HAWK Platform' },
+        { query: 'How does the AI ticket investigator work?', icon: 'brain', label: 'AI ticket investigator' },
         { query: 'How do you approach system design?', icon: 'target', label: 'System Design' },
         { query: 'What interests you about AI and automation?', icon: 'sparkles', label: 'AI & Automation' },
       ],

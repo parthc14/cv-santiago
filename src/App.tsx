@@ -293,8 +293,8 @@ function useTypewriterRotation(roles: readonly string[], { typeSpeed = 80, delet
 }
 
 const HOME_TOC_SECTIONS = [
-  { id: 'experience', label: 'Experience' },
   { id: 'projects', label: 'Projects' },
+  { id: 'experience', label: 'Experience' },
   { id: 'education', label: 'Education' },
   { id: 'tech', label: 'Skills & Stack' },
   { id: 'contact', label: 'Contact' },
@@ -306,10 +306,10 @@ function HomeToc() {
   const [activeId, setActiveId] = useState('')
   const [tocOpen, setTocOpen] = useState(false)
 
-  // Show when #experience top reaches viewport, hide when user scrolls above it
+  // Show when #projects top reaches viewport, hide when user scrolls above it
   useEffect(() => {
     const check = () => {
-      const trigger = document.getElementById('experience')
+      const trigger = document.getElementById('projects')
       if (!trigger) return
       const show = trigger.getBoundingClientRect().top <= 100
       setVisible(show)
@@ -1418,7 +1418,7 @@ function App() {
   const t = translations[lang]
   const hydrated = useHydrated()
   useHeroStyles()
-  const { displayText: roleText, roleIndex } = useTypewriterRotation(t.greetingRoles)
+  const { displayText: roleText } = useTypewriterRotation(t.greetingRoles)
 
 
   // SEO: Dynamic meta tags based on language
@@ -1444,7 +1444,7 @@ function App() {
         <div className="absolute top-0 right-[max(0px,calc(50%-40rem))] w-[600px] h-[600px] rounded-full blur-3xl -translate-y-1/3 translate-x-1/3 hidden sm:block animate-[hero-glow_8s_ease-in-out_infinite]" style={{ backgroundColor: 'hsl(var(--hero-orb-primary))' }} />
         <div className="absolute bottom-0 left-[max(0px,calc(50%-40rem))] w-[550px] h-[550px] rounded-full blur-3xl translate-y-1/3 -translate-x-1/3 hidden sm:block animate-[hero-glow_11s_ease-in-out_infinite_reverse]" style={{ backgroundColor: 'hsl(var(--hero-orb-accent))' }} />
 
-        <div className="relative max-w-5xl mx-auto px-6 py-20 md:py-32">
+        <div className="relative max-w-5xl mx-auto px-6 py-14 md:py-20">
           <div className="flex flex-col md:flex-row items-center gap-8 md:gap-12">
             {/* Photo */}
             <motion.div
@@ -1485,46 +1485,104 @@ function App() {
                 Hey, I'm <Link to="/about" className="text-gradient-theme font-semibold hover:opacity-80 transition-opacity">Parth</Link>
               </p>
               <h1 className="font-display text-3xl md:text-4xl lg:text-5xl font-bold tracking-tight mb-4 leading-tight">
-                <span className="text-gradient-theme">{hydrated ? roleText : t.greetingRoles[0]}</span>
-                {hydrated && <span className="inline-block w-[3px] h-[0.85em] bg-primary ml-1 rounded-sm translate-y-[2px]" style={{ animation: 'blink 1s step-end infinite' }} />}
-                <br />
-                {t.greeting}
-                <br />
-                {'with '}<BeamPill>HITL <span className="opacity-60">+</span> MCP <span className="opacity-60">+</span> RAG</BeamPill>
+                <span className="text-gradient-theme">AI &amp; Backend Engineer</span>
               </h1>
-
-              <div className="flex flex-wrap justify-center md:justify-start gap-3">
-                {t.pillLabels.map((label, i) => (
-                  <span
-                    key={label}
-                    className={`px-4 py-2 rounded-full text-sm font-medium transition-all duration-300 backdrop-blur-sm ${
-                      hydrated && i === roleIndex
-                        ? 'border border-[#20d6ee] bg-[#20d6ee]/15 text-foreground scale-105'
-                        : 'border border-[#20d6ee]/30 bg-background/80 text-muted-foreground'
-                    }`}
-                  >
-                    {label}
-                  </span>
-                ))}
+              <p className="font-display text-xl font-semibold mb-3">{t.greeting}</p>
+              <div className="text-muted-foreground mb-6 min-h-7">
+                <BeamPill>{hydrated ? roleText : t.greetingRoles[0]}</BeamPill>
               </div>
-
+              <div className="flex flex-wrap gap-3 justify-center md:justify-start text-sm font-medium">
+                <a className="rounded-full bg-primary text-primary-foreground px-5 py-3 hover:opacity-85" href="#projects">Explore projects ↓</a>
+                <a className="rounded-full border border-primary/50 bg-background/70 px-5 py-3 hover:bg-primary/10" href="/Parth-Chitroda.pdf" download>Download résumé</a>
+                <button className="inline-flex gap-2 items-center px-3 py-3 text-primary hover:underline" onClick={() => window.dispatchEvent(new Event('openChat'))}><Bot size={18}/>Ask my AI</button>
+              </div>
             </motion.div>
           </div>
 
         </div>
       </header>
 
-      {/* Summary - Con storytelling integrado */}
+      <dl aria-label="Engineering impact" className="max-w-5xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-y-6 px-6 py-8 border-y border-border">
+        {[['89%', 'Root-cause precision'], ['~60 sec', 'First-pass investigation'], ['$1.55M', 'Projected annual savings'], ['600+', 'Stores covered']].map(([value,label]) =>
+          <div key={label} className="flex flex-col-reverse text-center justify-end px-2 even:border-l md:border-l first:border-0 border-border">
+            <dt className="text-xs sm:text-sm text-muted-foreground mt-1">{label}</dt>
+            <dd className="text-2xl sm:text-3xl font-display font-bold text-primary">{value}</dd>
+          </div>)}
+      </dl>
       <StorySection t={t} />
 
       <div className="max-w-5xl mx-auto px-6">
+          {/* Work Summary — one card per project page in the article registry */}
+          <section id="projects" className="scroll-mt-16 mb-12">
+            <h2 className="font-display text-4xl font-bold mb-4 flex items-center gap-3">
+              <FolderGit2 className="w-8 h-8 text-primary" />
+              {t.projects.title}
+            </h2>
+            <p className="text-muted-foreground mb-8 text-lg">{t.projects.desc}</p>
+
+            <div className="grid md:grid-cols-2 gap-6">
+              {articleRegistry.filter(a => a.summary && !a.additional).map((article, i) => {
+                const s = article.summary!
+                return (
+                  <AnimatedSection key={article.id} delay={i * 0.06} className={i===0 ? 'md:col-span-2 rounded-xl bg-gradient-to-r from-primary/70 via-primary/10 to-primary/40 p-px' : ''}>
+                    <div className="group relative flex flex-col h-full p-6 rounded-lg border border-border/50 bg-card hover:border-primary/40 hover:bg-primary/5 transition-colors">
+                      <span className="text-xs text-primary font-medium">{i === 0 && <strong className="tracking-widest uppercase mr-3">Featured</strong>}{s.org} · {s.period}</span>
+                      <h3 className="font-display text-2xl font-bold mt-1 mb-2 group-hover:text-primary transition-colors">{article.titles.en}</h3>
+                      <p className="text-sm text-muted-foreground mb-5">{s.blurb}</p>
+
+                      <dl className="grid grid-cols-3 gap-3 mb-5">
+                        {s.stats.map(stat => (
+                          <div key={stat.label} className="min-w-0 flex flex-col-reverse">
+                            <dt className="text-xs text-muted-foreground leading-snug">{stat.label}</dt>
+                            <dd className="font-display text-base sm:text-xl font-bold text-foreground">{stat.value}</dd>
+                          </div>
+                        ))}
+                      </dl>
+
+                      <ul className="flex flex-wrap gap-2 mb-6" aria-label="Technologies">
+                        {s.tags.map(tag => (
+                          <li key={tag} className="px-2.5 py-1 rounded-full text-xs border border-border bg-background/60 text-muted-foreground">{tag}</li>
+                        ))}
+                      </ul>
+
+                      <div className="mt-auto flex flex-col items-start gap-3">
+                        {/* Stretched link: the whole card opens the project page */}
+                        <Link
+                          to={`/${article.slugs.en}`}
+                          className="inline-flex items-center gap-1.5 text-sm font-medium text-primary after:absolute after:inset-0 after:rounded-lg"
+                        >
+                          {t.projects.cta}
+                          <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" aria-hidden="true" />
+                        </Link>
+                        <button
+                          type="button"
+                          onClick={() => window.dispatchEvent(new CustomEvent('openChat', { detail: { query: `Tell me about ${article.titles.en}` } }))}
+                          className="relative z-10 inline-flex items-center gap-1.5 text-sm font-medium text-muted-foreground hover:text-primary transition-colors"
+                        >
+                          <Bot className="w-4 h-4" aria-hidden="true" />
+                          {t.projects.askCta}
+                        </button>
+                      </div>
+                    </div>
+                  </AnimatedSection>
+                )
+              })}
+            </div>
+          </section>
+
+          <aside className="mb-14">
+            <h3 className="font-display text-xl font-semibold mb-4">Additional engineering projects</h3>
+            <div className="grid sm:grid-cols-2 gap-3">{articleRegistry.filter(a=>a.additional).map(a=>
+              <Link key={a.id} className="flex items-center justify-between border-b border-border pb-3 hover:text-primary" to={'/'+a.id}>{a.titles.en}<ArrowRight size={16}/></Link>)}</div>
+          </aside>
+
         {/* Experience */}
         <section id="experience" className="scroll-mt-16 mb-12">
             <h2 className="font-display text-4xl font-bold mb-12 flex items-center gap-3">
               <Briefcase className="w-8 h-8 text-primary" />
               {t.experience.title}
             </h2>
-            
+
             {/* Amazon WW Grocery */}
             <AnimatedSection delay={0} className="mb-12">
               <div className="rounded-lg border border-border/50 hover:border-primary/30 transition-colors p-6">
@@ -1570,71 +1628,12 @@ function App() {
             </AnimatedSection>
           </section>
 
-          {/* Work Summary — one card per project page in the article registry */}
-          <section id="projects" className="scroll-mt-16 mb-12">
-            <h2 className="font-display text-4xl font-bold mb-4 flex items-center gap-3">
-              <FolderGit2 className="w-8 h-8 text-primary" />
-              {t.projects.title}
-            </h2>
-            <p className="text-muted-foreground mb-8 text-lg">{t.projects.desc}</p>
-
-            <div className="grid md:grid-cols-2 gap-6">
-              {articleRegistry.filter(a => a.summary).map((article, i) => {
-                const s = article.summary!
-                return (
-                  <AnimatedSection key={article.id} delay={i * 0.1}>
-                    <div className="group relative flex flex-col h-full p-6 rounded-lg border border-border/50 bg-card hover:border-primary/40 hover:bg-primary/5 transition-colors">
-                      <span className="text-xs text-primary font-medium">{s.org} · {s.period}</span>
-                      <h3 className="font-display text-2xl font-bold mt-1 mb-2 group-hover:text-primary transition-colors">{article.titles.en}</h3>
-                      <p className="text-sm text-muted-foreground mb-5">{s.blurb}</p>
-
-                      <dl className="grid grid-cols-3 gap-3 mb-5">
-                        {s.stats.map(stat => (
-                          <div key={stat.label} className="min-w-0 flex flex-col-reverse">
-                            <dt className="text-xs text-muted-foreground leading-snug">{stat.label}</dt>
-                            <dd className="font-display text-lg md:text-xl font-bold text-foreground">{stat.value}</dd>
-                          </div>
-                        ))}
-                      </dl>
-
-                      <ul className="flex flex-wrap gap-2 mb-6" aria-label="Technologies">
-                        {s.tags.map(tag => (
-                          <li key={tag} className="px-2.5 py-1 rounded-full text-xs border border-border bg-background/60 text-muted-foreground">{tag}</li>
-                        ))}
-                      </ul>
-
-                      <div className="mt-auto flex flex-col items-start gap-3">
-                        {/* Stretched link: the whole card opens the project page */}
-                        <Link
-                          to={`/${article.slugs.en}`}
-                          className="inline-flex items-center gap-1.5 text-sm font-medium text-primary after:absolute after:inset-0 after:rounded-lg"
-                        >
-                          {t.projects.cta}
-                          <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" aria-hidden="true" />
-                        </Link>
-                        <button
-                          type="button"
-                          onClick={() => window.dispatchEvent(new CustomEvent('openChat', { detail: { query: `Tell me about ${article.titles.en}` } }))}
-                          className="relative z-10 inline-flex items-center gap-1.5 text-sm font-medium text-muted-foreground hover:text-primary transition-colors"
-                        >
-                          <Bot className="w-4 h-4" aria-hidden="true" />
-                          {t.projects.askCta}
-                        </button>
-                      </div>
-                    </div>
-                  </AnimatedSection>
-                )
-              })}
-            </div>
-          </section>
-
-          {/* AI & Automation */}
           <section id="ai-automation" className="scroll-mt-16 mb-12">
             <h2 className="font-display text-4xl font-bold mb-12 flex items-center gap-3">
               <Zap className="w-8 h-8 text-primary" />
               {t.aiAutomation.title}
             </h2>
-            <p className="text-muted-foreground mb-8 text-lg">{t.aiAutomation.desc}</p>
+            <p className="text-muted-foreground mb-8 text-lg">{t.aiAutomation.desc} <Link className="text-primary underline" to="/ai-ticket-investigator#workflow">Walk through the investigation →</Link></p>
             
             <div className="grid md:grid-cols-2 gap-6">
               {t.aiAutomation.sections.map((section, i) => (

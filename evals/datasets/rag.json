@@ -2,6 +2,11 @@
   "name": "rag_quality",
   "description": "Verifica calidad del RAG: retrieval, tool use, citación, alucinaciones y disambiguación",
   "tests": [
+    {"id": "portfolio-grocery-identification", "description": "How many updates does your grocery identification service handle?", "input": "How many updates does your grocery identification service handle?", "lang": "en", "assertions": [{"type": "rag_used"}, {"type": "source_includes", "value": "grocery-identification"}, {"type": "contains_any", "values": ["100K", "100,000", "100k"]}]},
+    {"id": "portfolio-barcode-multi-asin", "description": "What savings are projected for the barcode project?", "input": "What savings are projected for the barcode project?", "lang": "en", "assertions": [{"type": "rag_used"}, {"type": "source_includes", "value": "barcode-multi-asin"}, {"type": "contains_any", "values": ["1.55"]}]},
+    {"id": "portfolio-tool-modernization", "description": "What did you migrate in Tool Modernization?", "input": "What did you migrate in Tool Modernization?", "lang": "en", "assertions": [{"type": "rag_used"}, {"type": "source_includes", "value": "tool-modernization"}, {"type": "contains_any", "values": ["React", "AngularJS"]}]},
+    {"id": "portfolio-omnichannel-inventory", "description": "How does your omnichannel inventory model handle walk-in customers?", "input": "How does your omnichannel inventory model handle walk-in customers?", "lang": "en", "assertions": [{"type": "rag_used"}, {"type": "source_includes", "value": "omnichannel-inventory"}, {"type": "contains_any", "values": ["reserve", "shelf", "stock"]}]},
+    {"id": "portfolio-ai-ticket-investigator", "description": "How did you evaluate your AI ticket investigator?", "input": "How did you evaluate your AI ticket investigator?", "lang": "en", "assertions": [{"type": "rag_used"}, {"type": "source_includes", "value": "ai-ticket-investigator"}, {"type": "contains_any", "values": ["136", "89%"]}]},
     {
       "id": "retrieval-jacobo-subagents",
       "description": "Debe usar RAG y traer info de Jacobo sobre sub-agentes",

@@ -13,7 +13,7 @@ export default function GroceryIdent({ lang: _lang }: { lang: 'en' | 'es' }) {
         </header>
 
         {/* Overview */}
-        <section className="mb-16">
+        <section id="overview" className="mb-16">
           <h2 className="font-display text-2xl font-bold mb-6">{t.sections.overview.title}</h2>
           <div className="space-y-4 text-muted-foreground">
             {t.sections.overview.content.map((para, i) => (
@@ -23,7 +23,7 @@ export default function GroceryIdent({ lang: _lang }: { lang: 'en' | 'es' }) {
         </section>
 
         {/* Requirements */}
-        <section className="mb-16">
+        <section id="requirements" className="mb-16">
           <h2 className="font-display text-2xl font-bold mb-6">{t.sections.requirements.title}</h2>
           <ul className="space-y-3 text-muted-foreground">
             {t.sections.requirements.items.map((item, i) => (
@@ -36,7 +36,7 @@ export default function GroceryIdent({ lang: _lang }: { lang: 'en' | 'es' }) {
         </section>
 
         {/* Architecture */}
-        <section className="mb-16">
+        <section id="architecture" className="mb-16">
           <h2 className="font-display text-2xl font-bold mb-6">{t.sections.architecture.title}</h2>
           <ul className="space-y-3 text-muted-foreground">
             {t.sections.architecture.content.map((item, i) => (
@@ -49,7 +49,7 @@ export default function GroceryIdent({ lang: _lang }: { lang: 'en' | 'es' }) {
         </section>
 
         {/* Challenges */}
-        <section className="mb-16">
+        <section id="challenges" className="mb-16">
           <h2 className="font-display text-2xl font-bold mb-6">{t.sections.challenges.title}</h2>
           <div className="space-y-4">
             {t.sections.challenges.items.map((item, i) => (
@@ -62,7 +62,7 @@ export default function GroceryIdent({ lang: _lang }: { lang: 'en' | 'es' }) {
         </section>
 
         {/* Technologies */}
-        <section className="mb-16">
+        <section id="technologies" className="mb-16">
           <h2 className="font-display text-2xl font-bold mb-6">{t.sections.technologies.title}</h2>
           <div className="grid md:grid-cols-2 gap-8">
             {t.sections.technologies.categories.map((cat, i) => (
@@ -81,7 +81,7 @@ export default function GroceryIdent({ lang: _lang }: { lang: 'en' | 'es' }) {
         </section>
 
         {/* Impact */}
-        <section className="mb-16">
+        <section id="impact" className="mb-16">
           <h2 className="font-display text-2xl font-bold mb-6">{t.sections.impact.title}</h2>
           <ul className="space-y-3 text-muted-foreground">
             {t.sections.impact.content.map((item, i) => (
@@ -94,7 +94,7 @@ export default function GroceryIdent({ lang: _lang }: { lang: 'en' | 'es' }) {
         </section>
 
         {/* Learnings */}
-        <section className="mb-16">
+        <section id="learnings" className="mb-16">
           <h2 className="font-display text-2xl font-bold mb-6">{t.sections.learnings.title}</h2>
           <ul className="space-y-3 text-muted-foreground">
             {t.sections.learnings.content.map((item, i) => (

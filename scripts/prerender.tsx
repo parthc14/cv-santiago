@@ -27,6 +27,9 @@ import AboutPage from '../src/AboutPage.tsx';
 import { aboutContent } from '../src/about-i18n.ts';
 import PrivacyPolicy from '../src/PrivacyPolicy.tsx';
 import { seo } from '../src/i18n.ts';
+import { investigatorContent } from '../src/ai-ticket-investigator-i18n.ts';
+import { omnichannelContent } from '../src/omnichannel-inventory-i18n.ts';
+import { modernizationContent } from '../src/tool-modernization-i18n.ts';
 import { hawkContent } from '../src/hawk-i18n.ts';
 import { groceryIdentContent } from '../src/grocery-ident-i18n.ts';
 import { barcodeAsinContent } from '../src/barcode-asin-i18n.ts';
@@ -35,6 +38,9 @@ import { PROFILE, SAME_AS } from '../src/profile-data.ts';
 
 // Map article id → i18n content for JSON-LD generation
 const i18nMap: Record<string, Record<string, { header: { h1: string }; nav: { breadcrumbHome: string; breadcrumbCurrent: string }; faq: { items: readonly { q: string; a: string }[] } }>> = {
+  'ai-ticket-investigator': investigatorContent,
+  'omnichannel-inventory': omnichannelContent,
+  'tool-modernization': modernizationContent,
   'hawk': hawkContent,
   'grocery-identification': groceryIdentContent,
   'barcode-multi-asin': barcodeAsinContent,

@@ -1,6 +1,6 @@
 /* TEAM */
 Builder: Parth Chitroda
-Role: Backend Engineer
+Role: AI & Backend Engineer
 Contact: parthchitroda@gmail.com
 Site: https://ctrlaltparth.tech
 Location: Seattle, WA, US
@@ -12,7 +12,7 @@ AI Pair: Claude Code (Anthropic)
 
 /* SITE */
 Stack: React 19, TypeScript, Vite, Tailwind CSS, Motion
-AI: LLM via Groq (openai/gpt-oss-120b), streaming via Vercel Edge
+AI: LLM via OpenAI (GPT-5.4 mini), streaming via Vercel Edge
 Quality: 71 evals, 6-layer security, Langfuse observability, closed-loop quality
 Hosting: Vercel
 Standards: llms.txt, security.txt, JSON-LD, Open Graph
