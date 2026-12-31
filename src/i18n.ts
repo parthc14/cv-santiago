@@ -93,7 +93,7 @@ export const translations = {
       ],
     },
     projects: {
-      title: 'Selected projects',
+      title: 'Engineering highlights',
       desc: 'Deep dives into systems I designed and shipped — architecture, trade-offs, and impact.',
       cta: 'Read case study',
       askCta: 'Ask my chatbot',
